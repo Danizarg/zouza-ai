@@ -101,7 +101,7 @@ environment-variable change rather than a deploy:
 
 | Key | Provider | Default model |
 |---|---|---|
-| `OPENAI_API_KEY` | OpenAI | `gpt-5-nano` |
+| `OPENAI_API_KEY` | OpenAI | `gpt-6-luna` |
 | `ANTHROPIC_API_KEY` | Anthropic | `claude-opus-5` |
 
 `ZOUZA_AI_MODEL` overrides the model (e.g. `gpt-5-mini` for noticeably

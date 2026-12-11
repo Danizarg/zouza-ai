@@ -18,7 +18,7 @@ import type { z } from "zod";
  * Two providers are supported and picked from whichever key is present, so
  * switching is an environment-variable change rather than a deploy:
  *
- *   OPENAI_API_KEY     -> OpenAI     (default model gpt-5-nano)
+ *   OPENAI_API_KEY     -> OpenAI     (default model gpt-6-luna)
  *   ANTHROPIC_API_KEY  -> Anthropic  (default model claude-opus-5)
  *
  * Every entry point returns `null` instead of throwing. Callers pair a
@@ -30,7 +30,7 @@ import type { z } from "zod";
 export type AiProvider = "openai" | "anthropic";
 
 const DEFAULT_MODEL: Record<AiProvider, string> = {
-  openai: "gpt-5-nano",
+  openai: "gpt-6-luna",
   anthropic: "claude-opus-5",
 };
 

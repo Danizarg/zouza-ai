@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
  * — provider name and model id, never a key — and the Supabase mode, so
  * a tester-facing deploy can be checked in one request:
  *
- *   { ok: true, ai: { enabled: true, provider: "openai", model: "gpt-5-nano" },
+ *   { ok: true, ai: { enabled: true, provider: "openai", model: "gpt-6-luna" },
  *     supabase: { configured: false } }
  *
  * `enabled: true` means a key is set, not that the provider accepted it;
