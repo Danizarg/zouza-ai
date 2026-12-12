@@ -8,7 +8,7 @@ import type { ComponentType, SVGProps } from "react";
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "Tell Suzi what you need. She searches verified homes, explains every match and connects you with the owner. Owners list for €20/month; buyers and tenants pay nothing.",
+    "Tell Suzi what you need. She searches the homes on Zouza, explains every match and connects you with the owner. Listing and searching are free.",
 };
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -22,7 +22,7 @@ const steps: readonly { icon: Icon; title: string; text: string }[] = [
   {
     icon: Search,
     title: "Suzi finds it",
-    text: "She searches every verified listing and shortlists what matches.",
+    text: "She searches every listing and shortlists what matches.",
   },
   {
     icon: ListChecks,
@@ -40,7 +40,7 @@ const doors: readonly { icon: Icon; title: string; next: string; href: string }[
   {
     icon: Search,
     title: "Find a home",
-    next: "Tell Suzi what you need. She shortlists verified homes.",
+    next: "Tell Suzi what you need. She shortlists what matches.",
     href: "/ai-search",
   },
   {
@@ -120,7 +120,7 @@ export default function HowItWorksPage() {
       <section className="container-page py-12 md:py-16">
         <Reveal>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-2">
-            Owners pay €20/month per live listing. Buyers and tenants pay nothing. No fees.
+            Listing is free. Searching is free. No commission.
           </p>
           <Link
             href="/pricing"

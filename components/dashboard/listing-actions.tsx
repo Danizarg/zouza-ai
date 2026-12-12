@@ -1,0 +1,88 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { describeWriteError } from "@/lib/supabase/errors";
+import type { ListingStatus } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+/** Unpublish, publish again or delete one of your own listings. */
+export function ListingActions({ id, ownerId, status }: { id: string; ownerId: string; status: ListingStatus }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+
+  async function setStatus(next: "published" | "archived") {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    const { error: updateError } = await supabase.from("listings").update({ status: next }).eq("id", id);
+    setBusy(false);
+    if (updateError) setError(describeWriteError(updateError));
+    else router.refresh();
+  }
+
+  async function remove() {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    // Photos first: once the row is gone nothing points at them.
+    const folder = `${ownerId}/${id}`;
+    const { data: files } = await supabase.storage.from("listing-images").list(folder, { limit: 100 });
+    if (files?.length) {
+      const { error: removeError } = await supabase.storage
+        .from("listing-images")
+        .remove(files.map((f) => `${folder}/${f.name}`));
+      if (removeError) {
+        setError("Could not delete the photos, so the listing was kept. Try again.");
+        setBusy(false);
+        return;
+      }
+    }
+    const { error: deleteError } = await supabase.from("listings").delete().eq("id", id);
+    setBusy(false);
+    if (deleteError) setError(describeWriteError(deleteError));
+    else router.refresh();
+  }
+
+  // A removed listing is Zouza's decision: its owner can change nothing.
+  if (status === "removed") return null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {status === "published" ? (
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => setStatus("archived")}>
+          Unpublish
+        </Button>
+      ) : null}
+      {status === "archived" || status === "draft" ? (
+        <Button size="sm" disabled={busy} onClick={() => setStatus("published")}>
+          Publish
+        </Button>
+      ) : null}
+      {confirming ? (
+        <>
+          <Button size="sm" variant="ink" disabled={busy} onClick={remove}>
+            {busy ? "Deleting…" : "Delete for good"}
+          </Button>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
+            Keep
+          </Button>
+        </>
+      ) : (
+        <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+          Delete
+        </Button>
+      )}
+      {error ? (
+        <p role="alert" className="w-full text-right text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

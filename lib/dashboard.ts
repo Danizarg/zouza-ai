@@ -146,3 +146,20 @@ export async function getViewingRequests(userId: string): Promise<DashboardViewi
     incoming: listing?.owner_id === userId && requester_id !== userId,
   }));
 }
+
+/** People the viewer has blocked, so they can be unblocked again. */
+export async function getBlockedPeople(userId: string): Promise<Array<{ id: string; name: string }>> {
+  const supabase = await getSupabaseServerClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("blocks")
+    .select("blocked_id, blocked:profiles!blocks_blocked_id_fkey(full_name)")
+    .eq("blocker_id", userId);
+  if (error) {
+    console.error("[dashboard] blocks:", error.message);
+    return [];
+  }
+  return (data as unknown as Array<{ blocked_id: string; blocked: { full_name: string } | null }>).map(
+    (row) => ({ id: row.blocked_id, name: row.blocked?.full_name || "Zouza user" }),
+  );
+}

@@ -78,7 +78,7 @@ export function AgentChat({ listing }: { listing: Listing }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-paper">Ask Suzi about this home</p>
-          <p className="text-xs text-brand-300">Answers 24/7 from this listing&rsquo;s data</p>
+          <p className="text-xs text-brand-300">Answers from what the owner told us</p>
         </div>
         {listing.verified_property ? (
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-500/15 px-2 py-1 text-[0.65rem] font-medium text-brand-300">

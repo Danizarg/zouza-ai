@@ -3,6 +3,7 @@
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
+import { TERMS_VERSION } from "@/lib/legal";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { CheckCircle2 } from "lucide-react";
@@ -35,7 +36,7 @@ function SignUpForm() {
         email,
         password,
         options: {
-          data: { full_name: name },
+          data: { full_name: name, terms_version: TERMS_VERSION },
           // The confirmation link comes back through /auth/callback, which exchanges it for a
           // session and continues to `next`. (Must be on the Supabase redirect allow list;
           // otherwise the link lands on the Site URL and the proxy forwards it there.)
@@ -130,6 +131,20 @@ function SignUpForm() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
+        <label className="flex items-start gap-2.5 text-sm text-ink-2">
+          <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-600" />
+          <span>
+            I am 18 or older and I accept the{" "}
+            <Link href="/legal/terms" target="_blank" className="underline hover:text-ink">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/legal/privacy" target="_blank" className="underline hover:text-ink">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
         {error ? (
           <p role="alert" className="text-sm text-danger">
             {error}

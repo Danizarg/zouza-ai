@@ -22,7 +22,7 @@ import { headers } from "next/headers";
  * metering per account lands with identity (CLAUDE.md §10, P0.2).
  */
 
-export type ModelCallKind = "chat" | "search" | "generate";
+export type ModelCallKind = "chat" | "search" | "generate" | "speak" | "transcribe" | "plan" | "photo";
 
 interface Budget {
   /** Calls allowed per window. */
@@ -35,7 +35,19 @@ const VISITOR_BUDGET: Record<ModelCallKind, Budget> = {
   chat: { limit: 40, windowMs: 10 * 60_000 },
   search: { limit: 40, windowMs: 10 * 60_000 },
   generate: { limit: 12, windowMs: 60 * 60_000 },
+  speak: { limit: 80, windowMs: 10 * 60_000 },
+  transcribe: { limit: 40, windowMs: 10 * 60_000 },
+  plan: { limit: 40, windowMs: 10 * 60_000 },
+  photo: { limit: 120, windowMs: 10 * 60_000 },
 };
+
+const DAY = 24 * 60 * 60_000;
+
+/** A day's ceiling per visitor for the app's routes, which anyone can call directly. */
+const VISITOR_DAILY: Partial<Record<ModelCallKind, number>> = { speak: 300, transcribe: 200, plan: 200, photo: 400 };
+
+/** An hour's ceiling per instance for the same routes, whoever is calling. */
+const INSTANCE_HOURLY: Partial<Record<ModelCallKind, number>> = { speak: 600, transcribe: 600, plan: 600, photo: 1_500 };
 
 /** Across all visitors on this instance, every kind together. */
 const INSTANCE_BUDGET: Budget = { limit: 600, windowMs: 60_000 };
@@ -64,7 +76,7 @@ function take(key: string, budget: Budget, now: number): boolean {
 
 function prune(now: number): void {
   if (calls.size < PRUNE_AT) return;
-  const oldest = now - Math.max(...Object.values(VISITOR_BUDGET).map((b) => b.windowMs));
+  const oldest = now - DAY;
   for (const [key, stamps] of calls) {
     if (!stamps.some((t) => t > oldest)) calls.delete(key);
   }
@@ -100,7 +112,18 @@ export async function allowModelCall(kind: ModelCallKind): Promise<boolean> {
     return false;
   }
 
+  const hourly = INSTANCE_HOURLY[kind];
+  if (hourly && !take(`hour:${kind}`, { limit: hourly, windowMs: 60 * 60_000 }, now)) {
+    console.warn(`[suzi:limit] hourly instance budget spent for ${kind}.`);
+    return false;
+  }
+
   const visitor = await visitorKey();
+  const daily = VISITOR_DAILY[kind];
+  if (daily && !take(`day:${kind}:${visitor}`, { limit: daily, windowMs: DAY }, now)) {
+    console.warn(`[suzi:limit] visitor's daily budget spent for ${kind}.`);
+    return false;
+  }
   if (!take(`${kind}:${visitor}`, VISITOR_BUDGET[kind], now)) {
     console.warn(`[suzi:limit] visitor budget spent — serving fallback for ${kind}.`);
     return false;

@@ -39,7 +39,7 @@ const PAGE_QUICK_ACTIONS: Record<string, QuickAction[]> = {
   "/": GLOBAL_QUICK_ACTIONS,
   "/explore": [
     { label: "Find a home", href: "/ai-search" },
-    { label: "Only verified homes", prompt: "Only show verified homes" },
+    { label: "Homes under €900,000", prompt: "Find homes under €900,000" },
     { label: "Sea-view properties", prompt: "Show me sea-view properties" },
   ],
   "/ai-search": [
@@ -76,7 +76,7 @@ const PAGE_SUGGESTIONS: Record<string, string[]> = {
     "Create my listing from photos",
     "Explain how Zouza works",
   ],
-  "/explore": ["Find homes under €900,000", "Show me sea-view properties", "Only show verified homes"],
+  "/explore": ["Find homes under €900,000", "Show me sea-view properties"],
   "/ai-search": [
     "I'm moving from Germany to Marbella",
     "Find investment properties",

@@ -1,7 +1,10 @@
 import type { GeneratedListingContent, Listing, ListingFacts } from "@/lib/types";
 import { slugify, totalMoveIn } from "@/lib/utils";
 
-/** Shown when a listing has no photo of its own (demo drafts, rows without images). */
+/** Shown for a real listing with no photo: never pass off a stock home as the owner's. */
+export const NO_PHOTO_IMAGE = "/no-photo.svg";
+
+/** Stock photos for demo-mode drafts that have no photo of their own. */
 export const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80",
   "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80",

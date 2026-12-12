@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Disclaimer" };
 
 export default function DisclaimerPage() {
   return (
-    <LegalPage title="Disclaimer" updated="2 July 2026">
+    <LegalPage title="Disclaimer" updated="12 December 2026">
       <LegalSection title="Independent concept">
         <p>
           Zouza is an independent concept and is not affiliated with,
@@ -31,8 +31,8 @@ export default function DisclaimerPage() {
         <p>
           Zouza does not guarantee rental income, a successful sale,
           tenant or buyer reliability, or that any listing is free of
-          defects or misrepresentation. Verification badges reflect a
-          best-effort check, not a guarantee — see{" "}
+          defects or misrepresentation. Zouza does not currently verify
+          owners or homes — see{" "}
           <a href="/trust" className="underline hover:text-ink">Trust &amp; verification</a>.
         </p>
       </LegalSection>

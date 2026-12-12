@@ -6,14 +6,14 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Zouza",
   description:
-    "Zouza is an AI-first home marketplace, starting in Spain. Verified homes, clear prices with zero Zouza fee, and owners you deal with directly. Suzi is who you talk to.",
+    "Zouza is an AI-first home marketplace, starting in Spain. Clear prices with zero Zouza fee, and owners you deal with directly. Suzi is who you talk to.",
 };
 
 const pillars = [
   {
     icon: BadgeCheck,
-    title: "Verified homes",
-    text: "Owners confirm identity and ownership. Every verified listing shows when it was last checked.",
+    title: "Real listings",
+    text: "Homes are listed by their owners, and anyone can report a listing that looks wrong.",
   },
   {
     icon: Receipt,
@@ -31,7 +31,7 @@ const doors = [
   {
     icon: Search,
     title: "Find a home",
-    next: "Tell Suzi what you need. She shortlists verified homes.",
+    next: "Tell Suzi what you need. She shortlists what matches.",
     href: "/ai-search",
   },
   {

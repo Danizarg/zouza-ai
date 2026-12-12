@@ -41,7 +41,7 @@ export function Landing() {
         </div>
 
         <p className={cn(styles.rise, "mt-5 text-sm text-muted")} style={{ animationDelay: "0.24s" }}>
-          No fees. One simple subscription.
+          Free to search. Free to list. No commission.
         </p>
       </div>
 

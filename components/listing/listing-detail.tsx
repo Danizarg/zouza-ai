@@ -8,23 +8,29 @@ import { PriceBreakdown } from "@/components/price-breakdown";
 import { SaveButton } from "@/components/save-button";
 import { Badge } from "@/components/ui/badge";
 import { VerificationBadges } from "@/components/verification-badge";
-import { getMockReviews } from "@/lib/mock-data";
-import type { Listing } from "@/lib/types";
+import type { Listing, Review } from "@/lib/types";
 import { formatDate, formatPrice } from "@/lib/utils";
 import {
   Bath,
   BedDouble,
   Calendar,
-  FileText,
   MapPin,
   PawPrint,
   Ruler,
   Waves,
 } from "lucide-react";
 
-export function ListingDetail({ listing }: { listing: Listing }) {
+export function ListingDetail({
+  listing,
+  reviews,
+  viewerId,
+}: {
+  listing: Listing;
+  reviews: Review[];
+  /** The signed-in person, or null. */
+  viewerId: string | null;
+}) {
   const isRent = listing.mode === "rent";
-  const reviews = getMockReviews(listing.id);
 
   return (
     <div className="container-page py-8 md:py-12">
@@ -114,9 +120,6 @@ export function ListingDetail({ listing }: { listing: Listing }) {
                 {listing.taxes_note ? <li>{listing.taxes_note}</li> : null}
               </ul>
             ) : null}
-            <div className="mt-4 flex aspect-video items-center justify-center rounded-xl border border-dashed border-border bg-paper-2 text-sm text-muted">
-              Interactive map — coming soon ({listing.address_area}, {listing.city})
-            </div>
           </section>
 
           {isRent ? (
@@ -132,27 +135,8 @@ export function ListingDetail({ listing }: { listing: Listing }) {
                 </span>
                 {listing.minimum_stay ? ` · Minimum stay: ${listing.minimum_stay}` : ""}
               </p>
-              <div className="mt-4 flex aspect-[3/1] items-center justify-center rounded-xl border border-dashed border-border bg-paper-2 text-sm text-muted">
-                Availability calendar — coming soon
-              </div>
             </section>
           ) : null}
-
-          <section>
-            <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
-              <FileText className="h-5 w-5 text-brand-600" aria-hidden />
-              Contract templates
-            </h2>
-            <p className="mt-3 text-sm text-muted">
-              Standard {isRent ? "rental" : "sale"} contract templates for
-              {" "}{listing.country} will be available to download here before
-              you sign anything. Zouza does not provide legal advice —
-              always have contracts reviewed independently.
-            </p>
-            <div className="mt-4 rounded-xl border border-dashed border-border bg-paper-2 p-5 text-sm text-muted">
-              Contract template area — coming soon
-            </div>
-          </section>
 
           <section>
             <h2 className="font-display text-xl font-semibold text-ink">Reviews</h2>
@@ -176,7 +160,7 @@ export function ListingDetail({ listing }: { listing: Listing }) {
               <PriceBreakdown listing={listing} />
             </div>
             <div className="mt-5">
-              <ContactActions listing={listing} />
+              <ContactActions listing={listing} viewerId={viewerId} />
             </div>
           </div>
         </aside>

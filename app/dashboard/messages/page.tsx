@@ -37,7 +37,8 @@ export default async function DashboardMessagesPage() {
       ) : (
         <ul className="mt-8 divide-y divide-border rounded-xl border border-border bg-white">
           {conversations.map((c) => (
-            <li key={c.id} className="flex items-start gap-3 p-4">
+            <li key={c.id}>
+              <Link href={`/dashboard/messages/${c.id}`} className="flex items-start gap-3 p-4 hover:bg-paper-2">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper-2">
                 {c.listing_image ? (
                   <Image src={c.listing_image} alt="" fill sizes="48px" className="object-cover" />
@@ -52,12 +53,7 @@ export default async function DashboardMessagesPage() {
                     </span>
                   ) : null}
                 </div>
-                <Link
-                  href={`/property/${c.listing_id}`}
-                  className="truncate text-xs text-muted hover:text-ink"
-                >
-                  {c.listing_title}
-                </Link>
+                <p className="truncate text-xs text-muted">{c.listing_title}</p>
                 {c.prequalified ? (
                   <Badge tone="brand" className="mt-1.5">
                     <BadgeCheck className="h-3 w-3" aria-hidden />
@@ -66,6 +62,7 @@ export default async function DashboardMessagesPage() {
                 ) : null}
                 <p className="mt-1 text-xs text-muted">{daysAgo(c.last_message_at)}d ago</p>
               </div>
+              </Link>
             </li>
           ))}
         </ul>

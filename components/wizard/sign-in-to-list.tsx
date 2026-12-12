@@ -16,8 +16,7 @@ export function SignInToList() {
       </h1>
       <p className="mt-3 text-muted">
         Your listing belongs to you: enquiries, viewing requests and edits all come back to your
-        account. Creating and previewing is free. The €20/month subscription starts only once a
-        listing is live.
+        account. Listing is free.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={`/auth/sign-up?next=${NEXT}`} className={buttonClasses("primary", "lg")}>

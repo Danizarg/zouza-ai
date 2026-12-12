@@ -109,7 +109,7 @@ export function NlSearchDemo({ placeholder, seedQuery, initialResults }: NlSearc
           ) : null}
 
           {shown.length === 0 ? (
-            <p className="text-sm text-muted">No matches yet. Try a city, a budget, or bedrooms.</p>
+            <p className="text-sm text-muted">No matches yet. New homes appear here as owners list them.</p>
           ) : (
             shown.map((r) => {
               const price = r.listing.mode === "rent" ? r.listing.price_monthly : r.listing.price_sale;

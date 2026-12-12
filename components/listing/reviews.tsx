@@ -6,7 +6,7 @@ export function Reviews({ reviews, rating, count }: { reviews: Review[]; rating:
   if (reviews.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border bg-paper-2 p-6 text-sm text-muted">
-        No reviews yet — be the first to stay here and share your experience.
+        No reviews yet.
       </div>
     );
   }

@@ -5,7 +5,7 @@ import { ListingCard } from "@/components/listing-card";
 import { Select } from "@/components/ui/field";
 import { applyFilters, sortListings, type ListingFilters, type SortOption } from "@/lib/listing-filters";
 import type { Listing } from "@/lib/types";
-import { List, Map as MapIcon, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const DEFAULT_FILTERS: ListingFilters = {};
@@ -19,7 +19,6 @@ export function SearchResults({
 }) {
   const [filters, setFilters] = useState<ListingFilters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortOption>("recommended");
-  const [view, setView] = useState<"list" | "map">("list");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const results = useMemo(
@@ -63,28 +62,7 @@ export function SearchResults({
                 {mode === "rent" ? "Lowest total move-in cost" : "Lowest price"}
               </option>
               <option value="newest">Newest</option>
-              <option value="most_verified">Most verified</option>
             </Select>
-            <div className="hidden items-center gap-1 rounded-lg border border-border bg-white p-1 sm:flex">
-              <button
-                type="button"
-                onClick={() => setView("list")}
-                aria-pressed={view === "list"}
-                className={`flex h-8 w-8 items-center justify-center rounded-md ${view === "list" ? "bg-brand-900 text-paper" : "text-muted"}`}
-                aria-label="List view"
-              >
-                <List className="h-4 w-4" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("map")}
-                aria-pressed={view === "map"}
-                className={`flex h-8 w-8 items-center justify-center rounded-md ${view === "map" ? "bg-brand-900 text-paper" : "text-muted"}`}
-                aria-label="Map view"
-              >
-                <MapIcon className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
           </div>
         </div>
 
@@ -106,16 +84,11 @@ export function SearchResults({
           </div>
         ) : null}
 
-        {view === "map" ? (
-          <div className="mt-6 flex aspect-video items-center justify-center rounded-xl border border-dashed border-border bg-paper-2 text-sm text-muted">
-            Interactive map view — coming soon. Showing {results.length} pinned homes.
-          </div>
-        ) : results.length === 0 ? (
+        {results.length === 0 ? (
           <div className="mt-6 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-paper-2 py-16 text-center">
             <p className="font-display text-lg font-semibold text-ink">No homes match yet</p>
             <p className="max-w-sm text-sm text-muted">
-              Try widening your budget or clearing a filter — new verified homes
-              are added every week.
+              Try widening your budget or clearing a filter.
             </p>
           </div>
         ) : (

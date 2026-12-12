@@ -6,7 +6,6 @@ import {
   Heart,
   LayoutDashboard,
   MessageCircle,
-  ShieldCheck,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,7 +16,6 @@ const links = [
   { href: "/dashboard/listings", label: "My listings", icon: Building2 },
   { href: "/dashboard/messages", label: "Messages", icon: MessageCircle },
   { href: "/dashboard#saved", label: "Saved homes", icon: Heart },
-  { href: "/dashboard#verification", label: "Verification", icon: ShieldCheck },
   { href: "/dashboard#profile", label: "Profile", icon: User },
 ] as const;
 

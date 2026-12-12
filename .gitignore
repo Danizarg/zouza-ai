@@ -45,3 +45,6 @@ next-env.d.ts
 .claude/
 
 .vercel
+
+# supabase CLI state
+supabase/.temp/

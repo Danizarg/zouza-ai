@@ -1,7 +1,10 @@
 import { ListingDetail } from "@/components/listing/listing-detail";
 import { LocalListingView } from "@/components/listing/local-listing-view";
-import { getListingById } from "@/lib/listings";
+import { getViewer } from "@/lib/auth/server";
+import { getListingById, getReviews } from "@/lib/listings";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -27,8 +30,12 @@ export default async function PropertyPage({ params }: PageProps) {
   const listing = await getListingById(id);
 
   if (!listing) {
+    // Listings kept in the browser only exist in demo mode.
+    if (isSupabaseConfigured()) notFound();
     return <LocalListingView id={id} />;
   }
 
-  return <ListingDetail listing={listing} />;
+  const [viewer, reviews] = await Promise.all([getViewer(), getReviews(listing.id)]);
+
+  return <ListingDetail listing={listing} reviews={reviews} viewerId={viewer?.id ?? null} />;
 }

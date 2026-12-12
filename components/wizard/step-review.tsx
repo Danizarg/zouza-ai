@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/field";
 import type { GeneratedListingContent } from "@/lib/types";
-import { Circle } from "lucide-react";
 
 export function StepReview({
   content,
@@ -74,18 +73,6 @@ export function StepReview({
           <p className="rounded-xl border border-border bg-paper-2 px-4 py-3 text-sm leading-relaxed text-ink-2">
             {content.priceExplanation}
           </p>
-        </div>
-
-        <div>
-          <Label>Verification checklist</Label>
-          <ul className="space-y-1.5">
-            {content.verificationChecklist.map((item) => (
-              <li key={item} className="flex items-center gap-2 text-sm text-muted">
-                <Circle className="h-3.5 w-3.5 text-brand-500" aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div>

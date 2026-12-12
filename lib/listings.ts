@@ -1,7 +1,7 @@
-import { FALLBACK_IMAGES } from "@/lib/build-listing";
-import { getMockListing, MOCK_LISTINGS } from "@/lib/mock-data";
+import { NO_PHOTO_IMAGE } from "@/lib/build-listing";
+import { getMockListing, getMockReviews, MOCK_LISTINGS } from "@/lib/mock-data";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import type { Listing, ListingMode } from "@/lib/types";
+import type { Listing, ListingMode, Review } from "@/lib/types";
 
 export type { ListingFilters, SortOption } from "@/lib/listing-filters";
 export { applyFilters, sortListings } from "@/lib/listing-filters";
@@ -14,34 +14,55 @@ export const LISTING_SELECT = "*, listing_images(url, sort_order), listing_featu
  * client, so this module must only be imported from Server Components.
  * Client components needing filter/sort helpers should import from
  * `lib/listing-filters` instead.
+ *
+ * With a database configured only real listings are ever returned: an empty or
+ * unreachable database gives an empty site, never the demo homes. The demo homes
+ * belong to mock mode (no Supabase variables).
  */
-export async function getListings(mode: ListingMode): Promise<Listing[]> {
+export async function getPublishedListings(): Promise<Listing[]> {
   const supabase = await getSupabaseServerClient();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("listings")
-      .select(LISTING_SELECT)
-      .eq("mode", mode)
-      .eq("status", "published")
-      .order("created_at", { ascending: false });
-    if (!error && data && data.length > 0) {
-      return data.map(rowToListing);
-    }
+  if (!supabase) return MOCK_LISTINGS;
+  const { data, error } = await supabase
+    .from("listings")
+    .select(LISTING_SELECT)
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) {
+    console.error("[listings] published:", error.message);
+    return [];
   }
-  return MOCK_LISTINGS.filter((l) => l.mode === mode);
+  return (data as ListingRow[]).map(rowToListing);
 }
+
+export async function getListings(mode: ListingMode): Promise<Listing[]> {
+  return (await getPublishedListings()).filter((l) => l.mode === mode);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function getListingById(id: string): Promise<Listing | null> {
   const supabase = await getSupabaseServerClient();
-  if (supabase) {
-    const { data } = await supabase
-      .from("listings")
-      .select(LISTING_SELECT)
-      .or(`id.eq.${id},slug.eq.${id}`)
-      .maybeSingle();
-    if (data) return rowToListing(data);
-  }
-  return getMockListing(id) ?? null;
+  if (!supabase) return getMockListing(id) ?? null;
+  // Comparing the uuid column with a slug is a database error, so pick the column first.
+  const { data } = await supabase
+    .from("listings")
+    .select(LISTING_SELECT)
+    .eq(UUID.test(id) ? "id" : "slug", id)
+    .maybeSingle();
+  return data ? rowToListing(data as ListingRow) : null;
+}
+
+export async function getReviews(listingId: string): Promise<Review[]> {
+  const supabase = await getSupabaseServerClient();
+  if (!supabase) return getMockReviews(listingId);
+  const { data } = await supabase
+    .from("reviews")
+    .select("id, listing_id, author_id, author_name, rating, comment, created_at")
+    .eq("listing_id", listingId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return (data ?? []) as Review[];
 }
 
 /* Row shape coming back from Supabase with joined relations. */
@@ -58,8 +79,10 @@ export function rowToListing(row: ListingRow): Listing {
     .map((i) => i.url);
   return {
     ...rest,
+    // The app also publishes stays and "live" homes; the website shows both as rentals.
+    mode: rest.mode === "buy" ? "buy" : "rent",
     // Cards and the gallery index images[0]; a listing with no photos must still render.
-    images: images.length > 0 ? images : FALLBACK_IMAGES,
+    images: images.length > 0 ? images : [NO_PHOTO_IMAGE],
     features: (listing_features ?? []).map((f) => f.label),
   };
 }
