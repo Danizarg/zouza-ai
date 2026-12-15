@@ -89,14 +89,19 @@ export function createR2Client(config: R2Config) {
      * Whether the keys can list the bucket, which is what deleting a person's photos needs.
      * On failure says why (an HTTP status and R2's error code such as AccessDenied or NoSuchBucket); never the keys.
      */
-    async check(): Promise<{ ok: boolean; status?: number; code?: string; error?: string }> {
+    async check(): Promise<{ ok: boolean; status?: number; code?: string; error?: string; cause?: string }> {
       try {
         const res = await call("GET", null, { query: { "list-type": "2", "max-keys": "1" } });
         if (res.ok) return { ok: true, status: res.status };
         const code = /<Code>([^<]+)<\/Code>/.exec(await res.text().catch(() => ""))?.[1];
         return { ok: false, status: res.status, code };
       } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "request failed" };
+        const cause = e instanceof Error ? (e.cause as { code?: string; message?: string } | undefined) : undefined;
+        return {
+          ok: false,
+          error: e instanceof Error ? e.message : "request failed",
+          cause: cause ? String(cause.code ?? cause.message ?? "").slice(0, 120) : undefined,
+        };
       }
     },
   };
