@@ -1,0 +1,97 @@
+import { encodeRfc3986, sha256Hex, signRequest } from "./r2-sign.ts";
+
+/**
+ * The few Cloudflare R2 calls Zouza needs, over its S3 address. No dependencies and
+ * no server-only guard, so scripts/check-r2-client.mjs can run it against a local
+ * stand-in. The website uses it through lib/r2.ts.
+ */
+export interface R2Config {
+  accountId: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucket: string;
+  /** Only for tests: a stand-in for https://<account>.r2.cloudflarestorage.com */
+  endpoint?: string;
+}
+
+const encodeKey = (key: string) => key.split("/").map(encodeRfc3986).join("/");
+
+export function createR2Client(config: R2Config) {
+  const origin = (config.endpoint || `https://${config.accountId}.r2.cloudflarestorage.com`).replace(/\/$/, "");
+  const host = new URL(origin).host;
+
+  async function call(
+    method: "GET" | "PUT" | "DELETE" | "HEAD",
+    key: string | null,
+    options: { query?: Record<string, string>; body?: Uint8Array; headers?: Record<string, string> } = {},
+  ): Promise<Response> {
+    const path = `/${config.bucket}${key ? `/${encodeKey(key)}` : ""}`;
+    const headers = signRequest({
+      method,
+      host,
+      path,
+      query: options.query,
+      headers: options.headers,
+      payloadHash: sha256Hex(options.body ?? ""),
+      accessKeyId: config.accessKeyId,
+      secretAccessKey: config.secretAccessKey,
+      region: "auto",
+      service: "s3",
+      date: new Date(),
+    });
+    const query = options.query
+      ? `?${Object.entries(options.query)
+          .map(([k, v]) => `${encodeRfc3986(k)}=${encodeRfc3986(v)}`)
+          .join("&")}`
+      : "";
+    return fetch(`${origin}${path}${query}`, {
+      method,
+      headers,
+      body: options.body as BodyInit | undefined,
+      signal: AbortSignal.timeout(20_000),
+    });
+  }
+
+  return {
+    /** Stores one photo for a year of caching: its key is unique and never reused. */
+    async putPhoto(key: string, body: Uint8Array, contentType: string): Promise<void> {
+      const res = await call("PUT", key, {
+        body,
+        headers: { "content-type": contentType, "cache-control": "public, max-age=31536000, immutable" },
+      });
+      if (!res.ok) throw new Error(`R2 put ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    },
+
+    async deletePhoto(key: string): Promise<void> {
+      const res = await call("DELETE", key);
+      if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${res.status}`);
+    },
+
+    /** Every key that starts with `prefix`. */
+    async listPhotos(prefix: string): Promise<string[]> {
+      const keys: string[] = [];
+      let token = "";
+      for (let page = 0; page < 50; page++) {
+        const res = await call("GET", null, {
+          query: { "list-type": "2", prefix, ...(token ? { "continuation-token": token } : {}) },
+        });
+        if (!res.ok) throw new Error(`R2 list ${res.status}`);
+        const xml = await res.text();
+        for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) keys.push(m[1]);
+        const next = /<NextContinuationToken>([^<]+)<\/NextContinuationToken>/.exec(xml)?.[1];
+        if (!next) break;
+        token = next;
+      }
+      return keys;
+    },
+
+    /** True when the keys can reach the bucket. */
+    async bucketReachable(): Promise<boolean> {
+      try {
+        return (await call("HEAD", null)).ok;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

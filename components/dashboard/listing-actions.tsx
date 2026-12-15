@@ -31,6 +31,21 @@ export function ListingActions({ id, ownerId, status }: { id: string; ownerId: s
     setBusy(true);
     setError("");
     // Photos first: once the row is gone nothing points at them.
+    // Those in R2 (www.zouza.ai/photos/...) through our server, older ones in Supabase Storage.
+    const { data: rows } = await supabase.from("listing_images").select("url").eq("listing_id", id);
+    const r2Urls = (rows ?? []).map((r) => r.url as string).filter((u) => u.includes("/photos/"));
+    if (r2Urls.length > 0) {
+      const res = await fetch("/api/photos/delete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ urls: r2Urls }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        setError("Could not delete the photos, so the listing was kept. Try again.");
+        setBusy(false);
+        return;
+      }
+    }
     const folder = `${ownerId}/${id}`;
     const { data: files } = await supabase.storage.from("listing-images").list(folder, { limit: 100 });
     if (files?.length) {
