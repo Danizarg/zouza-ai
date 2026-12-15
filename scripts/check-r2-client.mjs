@@ -51,8 +51,9 @@ const r2 = createR2Client({ accountId: "acct", bucket: "bkt", endpoint, ...KEY }
 let failed = 0;
 const check = (name, ok) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); if (!ok) failed++; };
 
-check("bucket reachable with right keys", await r2.bucketReachable());
-check("bucket unreachable with wrong secret", !(await createR2Client({ accountId: "acct", bucket: "bkt", endpoint, ...KEY, secretAccessKey: "wrong" }).bucketReachable()));
+check("bucket check passes with right keys", (await r2.check()).ok);
+const wrong = await createR2Client({ accountId: "acct", bucket: "bkt", endpoint, ...KEY, secretAccessKey: "wrong" }).check();
+check("bucket check fails with a wrong secret and says 403", !wrong.ok && wrong.status === 403);
 const keys = ["u1/l1/00-aa.jpg", "u1/l1/01-bb.webp", "u1/l2/00-cc.jpg", "u1/l2/01-dd.jpg", "u1/l2/02-ee.png", "u2/l9/00-ff.jpg"];
 for (const k of keys) await r2.putPhoto(k, new Uint8Array([1, 2, 3, keys.indexOf(k)]), "image/jpeg");
 check("put stores body, type and year-long cache header", store.get(keys[0]).body.length === 4 && store.get(keys[0]).type === "image/jpeg" && /max-age=31536000/.test(store.get(keys[0]).cache));
@@ -62,7 +63,7 @@ check("delete removes one key", !store.has("u1/l1/00-aa.jpg") && store.size === 
 for (const k of await r2.listPhotos("u1/")) await r2.deletePhoto(k);
 check("deleting a whole user leaves other users alone", store.size === 1 && store.has("u2/l9/00-ff.jpg"));
 check("a key with spaces and symbols signs and stores", await r2.putPhoto("u3/l 1/a+b(1).jpg", new Uint8Array([9]), "image/jpeg").then(() => store.has("u3/l 1/a+b(1).jpg")));
-check("every request but the deliberate wrong-secret one carried a valid signature", bad.length === 1 && bad[0] === "HEAD /bkt");
+check("every request but the deliberate wrong-secret one carried a valid signature", bad.length === 1 && bad[0].startsWith("GET /bkt?"));
 if (bad.length !== 1) console.log("  rejected:", bad);
 server.close();
 process.exit(failed ? 1 : 0);

@@ -1,7 +1,7 @@
 import { allowModelCall } from "@/lib/ai/rate-limit";
 import { userIdFor } from "@/lib/photos/auth";
 import { moderateImage } from "@/lib/photos/screen";
-import { bucketReachable, photoUrl, putPhoto, r2Configured } from "@/lib/r2";
+import { checkBucket, photoUrl, putPhoto, r2Configured } from "@/lib/r2";
 import { json, tooLarge } from "@/lib/suza/http";
 import { randomBytes } from "node:crypto";
 
@@ -17,7 +17,7 @@ import { randomBytes } from "node:crypto";
  * Answers { url, key }. 401 signed out, 422 { error: "not_allowed" } when the photo is
  * refused. 5xx means storage is unavailable: callers fall back to Supabase Storage.
  *
- * GET answers { configured }; with ?deep=1 it also proves the keys reach the bucket.
+ * GET answers { configured }; with ?deep=1 it also proves the keys can list the bucket, and if not, says why.
  */
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -36,7 +36,8 @@ function sniff(bytes: Uint8Array): { type: string; ext: string } | null {
 export async function GET(request: Request) {
   const configured = r2Configured();
   if (!configured || new URL(request.url).searchParams.get("deep") !== "1") return json({ configured });
-  return json({ configured, reachable: await bucketReachable() });
+  const result = await checkBucket();
+  return json({ configured, reachable: result.ok, status: result.status, code: result.code, error: result.error });
 }
 
 export async function POST(request: Request) {
