@@ -11,11 +11,12 @@ import { createR2Client } from "@/lib/r2-client";
  * Photos are read through www.zouza.ai/photos/..., which next.config.ts rewrites
  * to the bucket's public address (R2_PUBLIC_URL, or the default there).
  */
+// Trimmed: a pasted value often carries a trailing space or line break.
 const config = () => ({
-  accountId: process.env.R2_ACCOUNT_ID ?? "",
-  accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
-  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
-  bucket: process.env.R2_BUCKET ?? "",
+  accountId: (process.env.R2_ACCOUNT_ID ?? "").trim(),
+  accessKeyId: (process.env.R2_ACCESS_KEY_ID ?? "").trim(),
+  secretAccessKey: (process.env.R2_SECRET_ACCESS_KEY ?? "").trim(),
+  bucket: (process.env.R2_BUCKET ?? "").trim(),
   endpoint: process.env.R2_ENDPOINT || undefined, // tests only
 });
 
@@ -28,7 +29,7 @@ const client = () => createR2Client(config());
 export const putPhoto = (key: string, body: Uint8Array, contentType: string) => client().putPhoto(key, body, contentType);
 export const deletePhoto = (key: string) => client().deletePhoto(key);
 export const listPhotos = (prefix: string) => client().listPhotos(prefix);
-export const bucketReachable = () => client().bucketReachable();
+export const checkBucket = () => client().check();
 
 /** Where a photo is shown from. Stored in the database, so it never changes with the storage behind it. */
 export const PHOTO_ORIGIN = (process.env.ZOUZA_PHOTO_ORIGIN || "https://www.zouza.ai").replace(/\/$/, "");
