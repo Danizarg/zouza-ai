@@ -37,7 +37,18 @@ export async function GET(request: Request) {
   const configured = r2Configured();
   if (!configured || new URL(request.url).searchParams.get("deep") !== "1") return json({ configured });
   const result = await checkBucket();
-  return json({ configured, reachable: result.ok, status: result.status, code: result.code, error: result.error });
+  // Shape only, never the value: enough to spot a pasted URL or a stray character.
+  const accountId = (process.env.R2_ACCOUNT_ID ?? "").trim();
+  return json({
+    configured,
+    reachable: result.ok,
+    status: result.status,
+    code: result.code,
+    error: result.error,
+    cause: result.cause,
+    accountIdLength: accountId.length,
+    accountIdLooksRight: /^[0-9a-f]{32}$/i.test(accountId),
+  });
 }
 
 export async function POST(request: Request) {
