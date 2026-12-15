@@ -24,5 +24,5 @@ export function LocalListingView({ id }: { id: string }) {
     );
   }
 
-  return <ListingDetail listing={listing} />;
+  return <ListingDetail listing={listing} reviews={[]} viewerId={null} />;
 }

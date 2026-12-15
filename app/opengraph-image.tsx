@@ -79,7 +79,7 @@ export default function OpenGraphImage() {
             color: BRAND_200,
           }}
         >
-          <div>No fees. One simple subscription.</div>
+          <div>Free to search. Free to list. No commission.</div>
           <div style={{ color: BRAND_300 }}>zouza.ai</div>
         </div>
       </div>

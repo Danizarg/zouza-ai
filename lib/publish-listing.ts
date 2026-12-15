@@ -1,4 +1,5 @@
-import { buildListing, FALLBACK_IMAGES, toListingRow } from "@/lib/build-listing";
+import { buildListing, NO_PHOTO_IMAGE, toListingRow } from "@/lib/build-listing";
+import { photoIsAllowed } from "@/lib/screen-photo";
 import type { GeneratedListingContent, Listing, ListingFacts } from "@/lib/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -40,6 +41,13 @@ export async function publishListing(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Sign in to publish your listing.", needsSignIn: true };
+
+  // Checked before anything is written, so a refused photo is never stored.
+  for (const [i, file] of input.photos.entries()) {
+    if (!(await photoIsAllowed(file))) {
+      return { ok: false, error: `Photo ${i + 1} was refused by our content check. Remove it and try again.` };
+    }
+  }
 
   const draft = buildListing(input.facts, input.content, [], user.id);
 
@@ -90,7 +98,7 @@ export async function publishListing(
       id: inserted.id,
       slug: inserted.slug ?? draft.slug,
       owner_name: inserted.owner_name || draft.owner_name,
-      images: urls.length > 0 ? urls : FALLBACK_IMAGES,
+      images: urls.length > 0 ? urls : [NO_PHOTO_IMAGE],
       features,
       created_at: inserted.created_at ?? draft.created_at,
       updated_at: inserted.updated_at ?? draft.updated_at,

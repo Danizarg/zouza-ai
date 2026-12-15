@@ -19,9 +19,9 @@ export function StepPublish({ listing }: { listing: Listing }) {
         Your listing is live
       </h1>
       <p className="mt-2 max-w-md text-muted">
-        “{listing.title}” is live. Suzi answers enquiries for you.
+        “{listing.title}” is live. Messages and viewing requests appear in your dashboard.
       </p>
-      <p className="mt-2 text-sm text-muted">Free to create. €20/month once live.</p>
+      <p className="mt-2 text-sm text-muted">Free to list. No commission.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={`/property/${listing.id}`} className={buttonClasses("primary", "lg")}>
           View listing

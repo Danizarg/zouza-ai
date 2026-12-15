@@ -7,7 +7,7 @@ import type { ComponentType, SVGProps } from "react";
 export const metadata: Metadata = {
   title: "Trust & verification",
   description:
-    "How Zouza verifies owners and homes, keeps prices honest with zero Zouza fee, and keeps Suzi's recommendations independent of payment.",
+    "How to report a listing, how Zouza keeps prices clear, and why Suzi's recommendations are not for sale.",
 };
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -15,13 +15,13 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const pillars: readonly { icon: Icon; title: string; text: string }[] = [
   {
     icon: ShieldCheck,
-    title: "Verified homes",
-    text: "Owners confirm identity and the right to list. Every verified listing shows its last-checked date.",
+    title: "Report and block",
+    text: "Report a listing or a message and we review it within 24 hours. Block anyone you don't want to hear from.",
   },
   {
     icon: Receipt,
     title: "Honest pricing",
-    text: "Rent, utilities and deposit shown before you enquire. No commission, no booking fee. Owners pay €20/month; buyers and tenants pay nothing.",
+    text: "Rent, utilities and deposit shown before you enquire. No commission, no booking fee. Listing and searching are free.",
   },
   {
     icon: ZMark,
@@ -41,7 +41,7 @@ export default function TrustPage() {
               Trust what you see.
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              How Zouza verifies homes, keeps prices honest and keeps Suzi independent.
+              How Zouza handles problems, keeps prices clear and keeps Suzi independent.
             </p>
           </Reveal>
         </div>
@@ -70,12 +70,12 @@ export default function TrustPage() {
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
               <div>
                 <h2 className="font-sans text-sm font-semibold text-ink">
-                  Verification is not a guarantee.
+                  Check before you pay.
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                  Zouza is an intermediary and does not process payments, hold
-                  deposits or give legal, tax or financial advice. Always verify
-                  independently before signing or paying.
+                  Zouza does not currently verify owners or homes. It is an intermediary
+                  and does not process payments, hold deposits or give legal, tax or
+                  financial advice. Always check independently before signing or paying.
                 </p>
               </div>
             </div>

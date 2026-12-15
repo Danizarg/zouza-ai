@@ -1,12 +1,16 @@
+import { BlockedPeople } from "@/components/dashboard/blocked-people";
+import { DeleteAccount } from "@/components/dashboard/delete-account";
 import { DemoOverview } from "@/components/dashboard/demo-overview";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { ListingStatusBadge, RequestStatusBadge } from "@/components/dashboard/listing-status";
+import { ListingStatusBadge } from "@/components/dashboard/listing-status";
+import { RequestActions } from "@/components/dashboard/request-actions";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ListingCard } from "@/components/listing-card";
 import { buttonClasses } from "@/components/ui/button";
 import { requireViewer } from "@/lib/auth/server";
 import {
+  getBlockedPeople,
   getConversations,
   getOwnerListings,
   getSavedListings,
@@ -18,7 +22,6 @@ import {
   FileText,
   Heart,
   MessageCircle,
-  ShieldCheck,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -29,11 +32,12 @@ export default async function DashboardPage() {
   const viewer = await requireViewer("/dashboard");
   if (!viewer) return <DemoOverview />;
 
-  const [mine, saved, conversations, requests] = await Promise.all([
+  const [mine, saved, conversations, requests, blocked] = await Promise.all([
     getOwnerListings(viewer.id),
     getSavedListings(viewer.id),
     getConversations(viewer.id),
     getViewingRequests(viewer.id),
+    getBlockedPeople(viewer.id),
   ]);
 
   const live = mine.filter((l) => l.status === "published");
@@ -130,7 +134,7 @@ export default async function DashboardPage() {
             {requests.map((v) => (
               <div
                 key={v.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{v.listing_title}</p>
@@ -141,31 +145,11 @@ export default async function DashboardPage() {
                     {v.end_date ? ` – ${formatDate(v.end_date)}` : ""}
                   </p>
                 </div>
-                <RequestStatusBadge status={v.status} />
+                <RequestActions id={v.id} incoming={v.incoming} status={v.status} />
               </div>
             ))}
           </div>
         )}
-      </section>
-
-      <section id="verification" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-xl font-semibold text-ink">Verification status</h2>
-        <div className="mt-5 flex items-center gap-3 rounded-xl border border-border bg-white p-4">
-          <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden />
-          <div>
-            <p className="text-sm font-medium text-ink">
-              {viewer.verified ? "Identity verified" : "Identity not yet verified"}
-            </p>
-            <p className="text-xs text-muted">
-              {viewer.verified
-                ? "Your listings carry the owner-verified badge."
-                : "Verify your identity to unlock the owner-verified badge on your listings."}
-            </p>
-          </div>
-          <Link href="/trust" className={buttonClasses("outline", "sm", "ml-auto")}>
-            Learn more
-          </Link>
-        </div>
       </section>
 
       <section id="profile" className="mt-12 scroll-mt-24 pb-4">
@@ -187,6 +171,15 @@ export default async function DashboardPage() {
             </p>
           </div>
           <SignOutButton />
+        </div>
+        {blocked.length > 0 ? (
+          <div className="mt-6">
+            <h3 className="mb-3 text-sm font-semibold text-ink">Blocked people</h3>
+            <BlockedPeople viewerId={viewer.id} people={blocked} />
+          </div>
+        ) : null}
+        <div className="mt-6">
+          <DeleteAccount />
         </div>
       </section>
     </div>

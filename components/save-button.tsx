@@ -1,9 +1,10 @@
 "use client";
 
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useClientSnapshot } from "@/lib/use-client-snapshot";
 import { cn } from "@/lib/utils";
 import { Heart } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "zouza_saved_listings";
 
@@ -16,7 +17,40 @@ export function getSavedIds(): string[] {
   }
 }
 
-/** Favourite toggle persisted to localStorage (Supabase `saved_listings` later). */
+/** Homes saved on the account, copied into this browser once per page load. */
+let accountSync: Promise<void> | null = null;
+
+function syncFromAccount(): Promise<void> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return Promise.resolve();
+  accountSync ??= (async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) return;
+    const { data } = await supabase.from("saved_listings").select("listing_id");
+    if (data) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.map((r) => r.listing_id)));
+    }
+  })();
+  return accountSync;
+}
+
+async function saveToAccount(listingId: string, saved: boolean): Promise<void> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return;
+  const row = { user_id: session.user.id, listing_id: listingId };
+  const { error } = saved
+    ? await supabase.from("saved_listings").upsert(row, { onConflict: "user_id,listing_id", ignoreDuplicates: true })
+    : await supabase.from("saved_listings").delete().match(row);
+  if (error) console.warn("[saved]", error.message);
+}
+
+/** Favourite toggle: kept in this browser, and on the account when signed in. */
 export function SaveButton({
   listingId,
   className,
@@ -27,12 +61,17 @@ export function SaveButton({
   const [, setVersion] = useState(0);
   const saved = useClientSnapshot(() => getSavedIds().includes(listingId), false);
 
+  useEffect(() => {
+    void syncFromAccount().then(() => setVersion((v) => v + 1));
+  }, []);
+
   function toggle() {
     const ids = getSavedIds();
     const next = ids.includes(listingId)
       ? ids.filter((id) => id !== listingId)
       : [...ids, listingId];
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    void saveToAccount(listingId, next.includes(listingId));
     setVersion((v) => v + 1);
   }
 

@@ -1,4 +1,4 @@
-import { MOCK_LISTINGS } from "@/lib/mock-data";
+import { getPublishedListings } from "@/lib/listings";
 import type { MetadataRoute } from "next";
 
 const STATIC_ROUTES = [
@@ -16,7 +16,7 @@ const STATIC_ROUTES = [
   "/legal/disclaimer",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  const listingEntries: MetadataRoute.Sitemap = MOCK_LISTINGS.map((listing) => ({
+  const listingEntries: MetadataRoute.Sitemap = (await getPublishedListings()).map((listing) => ({
     url: `${appUrl}/property/${listing.id}`,
     lastModified: new Date(listing.updated_at),
     changeFrequency: "weekly",

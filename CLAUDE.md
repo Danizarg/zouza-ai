@@ -84,7 +84,13 @@ comparisons, personalised property intelligence, saved-search
 intelligence, alerts, advanced recommendations, decision-support tools,
 premium AI workflows.
 
-### 3.2 Private sellers / owners — **€20/month flat subscription**
+### 3.2 Private sellers / owners — **free at launch** (€20/month postponed)
+
+**Owner decision 2026-11-21, applied to the website 2026-12-12:** listing is free at launch and the
+app and website say so. No billing exists. The €20/month text below is the earlier plan, kept for when a
+paid tier is revisited; do not put it back into copy without a new decision.
+
+#### Earlier plan (not current)
 
 **Decided 2026-10-08 by the owner, replacing the earlier "basic listing is
 free forever" stance.** An owner pays a flat **€20/month** to keep a

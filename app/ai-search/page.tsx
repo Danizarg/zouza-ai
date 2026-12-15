@@ -1,4 +1,5 @@
 import { AiSearchClient } from "@/components/search/ai-search-client";
+import { getPublishedListings } from "@/lib/listings";
 import { Suspense } from "react";
 
 /* In Next 16 `searchParams` is a Promise and a request-time API. It is read
@@ -16,7 +17,8 @@ async function SeededSearch({ searchParams }: { searchParams: SearchParams }) {
   const q = pickQuery((await searchParams).q);
   // Keyed by the query so a client navigation to a new `?q=` remounts the
   // search with fresh seeded state instead of mutating state in an effect.
-  return <AiSearchClient key={q || "blank"} initialQuery={q} />;
+  const listings = await getPublishedListings();
+  return <AiSearchClient key={q || "blank"} initialQuery={q} listings={listings} />;
 }
 
 function AiSearchShell() {

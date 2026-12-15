@@ -11,7 +11,7 @@ export function VerificationBadges({
   compact?: boolean;
 }) {
   if (!listing.verified_owner && !listing.verified_property) {
-    return compact ? null : <Badge tone="neutral">Verification pending</Badge>;
+    return null;
   }
   return (
     <span className="flex flex-wrap items-center gap-1.5">

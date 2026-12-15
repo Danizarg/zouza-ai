@@ -1,13 +1,15 @@
 import { DemoListings } from "@/components/dashboard/demo-listings";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { ListingStatusBadge, RequestStatusBadge } from "@/components/dashboard/listing-status";
+import { ListingActions } from "@/components/dashboard/listing-actions";
+import { ListingStatusBadge } from "@/components/dashboard/listing-status";
+import { RequestActions } from "@/components/dashboard/request-actions";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ListingCard } from "@/components/listing-card";
 import { buttonClasses } from "@/components/ui/button";
 import { requireViewer } from "@/lib/auth/server";
 import { getConversations, getOwnerListings, getViewingRequests } from "@/lib/dashboard";
 import { formatDate } from "@/lib/utils";
-import { CalendarCheck, FileText, Home, MessageCircle, Plus, ShieldCheck } from "lucide-react";
+import { CalendarCheck, FileText, Home, MessageCircle, Plus } from "lucide-react";
 import Link from "next/link";
 
 export default async function DashboardListingsPage() {
@@ -53,13 +55,16 @@ export default async function DashboardListingsPage() {
         {live.length === 0 ? (
           <EmptyState
             title={mine.length === 0 ? "Nothing listed yet" : "Nothing live right now"}
-            body="Create and preview for free. The €20/month subscription starts once a listing is live."
+            body="Listing is free. Suzi writes it, you check every word."
             action={{ href: "/list-with-ai", label: "List with Suzi" }}
           />
         ) : (
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {live.map((l) => (
-              <ListingCard key={l.id} listing={l} />
+              <div key={l.id} className="flex flex-col gap-2">
+                <ListingCard listing={l} />
+                <ListingActions id={l.id} ownerId={viewer.id} status={l.status} />
+              </div>
             ))}
           </div>
         )}
@@ -72,7 +77,7 @@ export default async function DashboardListingsPage() {
             {notLive.map((l) => (
               <div
                 key={l.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{l.title}</p>
@@ -85,6 +90,7 @@ export default async function DashboardListingsPage() {
                   <Link href={`/property/${l.id}`} className={buttonClasses("outline", "sm")}>
                     View
                   </Link>
+                  <ListingActions id={l.id} ownerId={viewer.id} status={l.status} />
                 </div>
               </div>
             ))}
@@ -103,7 +109,7 @@ export default async function DashboardListingsPage() {
             {incoming.map((v) => (
               <div
                 key={v.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-white p-4"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-ink">{v.requester_name || "A visitor"}</p>
@@ -113,42 +119,11 @@ export default async function DashboardListingsPage() {
                     {v.note ? ` · "${v.note}"` : ""}
                   </p>
                 </div>
-                <RequestStatusBadge status={v.status} />
+                <RequestActions id={v.id} incoming status={v.status} />
               </div>
             ))}
           </div>
         )}
-      </section>
-
-      <section className="mt-12 pb-4">
-        <h2 className="font-display text-xl font-semibold text-ink">Verification tasks</h2>
-        <div className="mt-5 space-y-3">
-          {!viewer.verified ? (
-            <div className="flex items-center gap-3 rounded-xl border border-border bg-white p-4">
-              <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden />
-              <p className="flex-1 text-sm text-ink-2">
-                Confirm your identity to earn the owner-verified badge
-              </p>
-              <Link href="/trust" className={buttonClasses("outline", "sm")}>
-                Learn more
-              </Link>
-            </div>
-          ) : null}
-          {live.filter((l) => !l.verified_property).map((l) => (
-            <div key={l.id} className="flex items-center gap-3 rounded-xl border border-border bg-white p-4">
-              <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden />
-              <p className="flex-1 text-sm text-ink-2">
-                Upload proof of ownership for &ldquo;{l.title}&rdquo;
-              </p>
-              <Link href="/trust" className={buttonClasses("outline", "sm")}>
-                Learn more
-              </Link>
-            </div>
-          ))}
-          {viewer.verified && live.every((l) => l.verified_property) ? (
-            <p className="text-sm text-muted">Nothing outstanding.</p>
-          ) : null}
-        </div>
       </section>
     </div>
   );

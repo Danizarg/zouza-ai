@@ -21,11 +21,11 @@ export default function ContactPage() {
         </p>
 
         <a
-          href="mailto:hello@zouza.ai"
+          href="mailto:info@zouza.ai"
           className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm text-ink-2 hover:text-ink"
         >
           <Mail className="h-4 w-4 text-brand-600" aria-hidden />
-          hello@zouza.ai
+          info@zouza.ai
         </a>
 
         <p className="mt-8 max-w-sm text-xs leading-relaxed text-muted">

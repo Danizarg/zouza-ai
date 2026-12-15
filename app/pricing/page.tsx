@@ -7,15 +7,15 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "No fees, no commission. Owners pay a flat €20/month to keep a listing live; buyers and tenants use Zouza for free.",
+    "Zouza is free: free to search, free to list, no commission.",
 };
 
 const ownerIncludes = [
-  "Suzi writes your listing from photos and a chat",
+  "Suzi writes your listing from your answers",
   "Suzi answers questions about your home",
-  "Unlimited enquiries and viewing requests",
+  "Messages and viewing requests",
   "No commission on rent or sale price",
-  "Cancel any month, no contract",
+  "Unpublish or delete whenever you like",
 ];
 
 const seekerIncludes = [
@@ -40,10 +40,10 @@ export default function PricingPage() {
           <Reveal>
             <p className="eyebrow">Pricing</p>
             <h1 className="mt-3 text-4xl font-semibold text-ink sm:text-5xl">
-              No fees. One simple subscription.
+              Free to search. Free to list.
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              Owners pay €20/month to keep a listing live. Everyone looking pays nothing.
+              No subscription, no commission, no booking fee.
             </p>
           </Reveal>
         </div>
@@ -55,11 +55,10 @@ export default function PricingPage() {
             <div className="flex h-full flex-col rounded-xl border-2 border-brand-500 bg-surface p-7">
               <p className="eyebrow">For owners</p>
               <p className="mt-4 flex items-baseline gap-1.5">
-                <span className="font-display text-5xl font-semibold text-ink">€20</span>
-                <span className="text-muted">/ month</span>
+                <span className="font-display text-5xl font-semibold text-ink">Free</span>
               </p>
               <p className="mt-2 text-sm text-muted">
-                Create and preview free. Subscribe when you publish.
+                List your home and keep it live at no cost.
               </p>
               <ul className="mt-6 flex-1 space-y-3">
                 {ownerIncludes.map((item) => (

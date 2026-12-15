@@ -19,6 +19,18 @@ interface QuestionStep {
   retry: string;
 }
 
+function optionalAmount(ask: string, field: "deposit" | "utilities_monthly"): QuestionStep {
+  return {
+    ask,
+    apply: (answer, facts) => {
+      if (/\b(skip|no|none|don'?t know)\b/i.test(answer)) return { ...facts, [field]: null };
+      const n = parseInt(answer.replace(/[^\d]/g, ""), 10);
+      return Number.isNaN(n) ? null : { ...facts, [field]: n || null };
+    },
+    retry: "Just the number in euros, or \"skip\".",
+  };
+}
+
 function buildSteps(forRent: boolean): QuestionStep[] {
   return [
     {
@@ -113,12 +125,12 @@ function buildSteps(forRent: boolean): QuestionStep[] {
       apply: (answer, facts) => {
         const n = parseInt(answer.replace(/[^\d]/g, ""), 10);
         if (Number.isNaN(n) || n <= 0) return null;
-        return forRent
-          ? { ...facts, price: n, deposit: n, utilities_monthly: Math.round(n * 0.1) }
-          : { ...facts, price: n };
+        return { ...facts, price: n };
       },
       retry: "Just the number, e.g. \"1500\" or \"450000\".",
     },
+    // Money the owner didn't name is never estimated: it stays off the listing.
+    ...(forRent ? [optionalAmount("Is there a deposit? Give the amount, or say \"skip\".", "deposit"), optionalAmount("And utilities per month? Give the amount, or say \"skip\".", "utilities_monthly")] : []),
   ];
 }
 

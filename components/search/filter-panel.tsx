@@ -188,12 +188,6 @@ export function FilterPanel({ mode, filters, onChange }: FilterPanelProps) {
               />
             </>
           )}
-          <CheckboxRow
-            id="f-verified"
-            label="Verified only"
-            checked={Boolean(filters.verifiedOnly)}
-            onChange={(v) => set("verifiedOnly", v)}
-          />
         </div>
       </div>
     </div>

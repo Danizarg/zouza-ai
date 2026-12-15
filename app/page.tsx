@@ -5,7 +5,7 @@ import { ListingCard } from "@/components/listing-card";
 import { Reveal } from "@/components/reveal";
 import { buttonClasses } from "@/components/ui/button";
 import { interpretSearchQuery } from "@/lib/ai/service";
-import { MOCK_LISTINGS } from "@/lib/mock-data";
+import { getPublishedListings } from "@/lib/listings";
 import { Camera, MessageCircle, Rocket } from "lucide-react";
 import Link from "next/link";
 
@@ -31,10 +31,14 @@ const steps = [
  * badges) · §2 21 · §3 5 · §4 11 = 96, under the 140 budget. Section
  * headings stay at or under six words.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const listings = await getPublishedListings();
   // Ranked here, on the server, so the client demo never imports the inventory.
-  const seeded = interpretSearchQuery(SEED_QUERY, MOCK_LISTINGS);
-  const featured = MOCK_LISTINGS.filter((l) => l.verified_owner && l.verified_property).slice(0, 3);
+  const seeded = interpretSearchQuery(SEED_QUERY, listings);
+  // Newest homes, verified ones first.
+  const featured = [...listings]
+    .sort((a, b) => Number(b.verified_property) - Number(a.verified_property))
+    .slice(0, 3);
 
   return (
     <>
@@ -73,7 +77,7 @@ export default function HomePage() {
                   <Camera className="h-5 w-5" aria-hidden />
                 </span>
                 <span className="font-semibold text-ink">Start your listing</span>
-                <span className="text-xs text-muted">Free to create. €20/month once live.</span>
+                <span className="text-xs text-muted">Free to list. No commission.</span>
               </Link>
             </Reveal>
             <div className="grid gap-5 sm:grid-cols-3">
@@ -93,6 +97,7 @@ export default function HomePage() {
       </section>
 
       {/* §3 Homes on Zouza */}
+      {featured.length > 0 ? (
       <section className="container-page py-16 md:py-20" aria-labelledby="homes-title">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -112,6 +117,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      ) : null}
 
       {/*
        * §4 Closing — a surface band. The tide's brand-900 water is this page's

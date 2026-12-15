@@ -61,10 +61,10 @@ function mockGenerate(facts: ListingFacts): GeneratedListingContent {
   const highlights: string[] = [];
   if (facts.sea_view) highlights.push("Sea Views");
   if (facts.pool) highlights.push("Pool");
-  if (facts.garage) highlights.push("Private Garage");
-  if (facts.furnished) highlights.push("Fully Furnished");
+  if (facts.garage) highlights.push("Parking");
+  if (facts.furnished) highlights.push("Furnished");
 
-  const amenityHighlight = [facts.sea_view && "Sea Views", facts.pool && "Pool", facts.garage && "Private Garage"].find(
+  const amenityHighlight = [facts.sea_view && "Sea Views", facts.pool && "Pool", facts.garage && "Parking"].find(
     (h): h is string => Boolean(h),
   );
   const title =
@@ -76,90 +76,41 @@ function mockGenerate(facts: ListingFacts): GeneratedListingContent {
   const featureBullets = [
     `${facts.bedrooms} bedroom${facts.bedrooms === 1 ? "" : "s"}, ${facts.bathrooms} bathroom${facts.bathrooms === 1 ? "" : "s"}`,
     `${facts.size_m2} m² of living space`,
-    facts.furnished ? "Fully furnished and move-in ready" : "Unfurnished — ready to make your own",
-    facts.pool ? "Private pool area" : null,
-    facts.sea_view ? "Open sea views" : null,
-    facts.garage ? "Garage / secure parking" : null,
-    facts.pets_allowed ? "Pets welcome" : null,
+    facts.furnished ? "Furnished" : "Unfurnished",
+    facts.pool ? "Pool" : null,
+    facts.sea_view ? "Sea view" : null,
+    facts.garage ? "Parking" : null,
+    facts.pets_allowed ? "Pets allowed" : null,
     facts.floor !== null ? `Floor ${facts.floor}` : null,
   ].filter((x): x is string => Boolean(x));
 
-  const lifestyleParagraph = `Mornings here start slowly — coffee ${
-    facts.sea_view ? "with the sea on the horizon" : "on a quiet terrace"
-  }, a short walk for fresh bread, and the kind of light that only ${
-    facts.city
-  } delivers. The ${typeLabel.toLowerCase()} is laid out for everyday ease: ${
-    facts.furnished
-      ? "arrive with a suitcase and start living"
-      : "a clean canvas for your own style"
-  }, with ${facts.bedrooms > 2 ? "room for family and guests" : "a footprint that is easy to keep and easy to love"}.`;
-
-  const locationParagraph = `${facts.address_area}, ${facts.city} combines residential calm with genuine convenience: supermarkets, cafés and pharmacies within walking distance, and quick connections to the wider ${facts.country === "Spain" ? "Costa" : "region"}. ${
-    facts.sea_view || facts.pool
-      ? "Beaches and the seafront promenade are minutes away."
-      : "Parks, schools and daily services are all close by."
-  }`;
+  // Only the owner's answers: nothing about the neighbourhood, the lifestyle or who it suits.
+  const place = facts.address_area && facts.address_area !== facts.city ? `${facts.address_area}, ${facts.city}` : facts.city;
+  const lifestyleParagraph = "";
+  const locationParagraph = `Located in ${place}.`;
 
   const description = [
-    `This ${facts.size_m2} m² ${typeLabel.toLowerCase()} in ${facts.address_area}, ${facts.city} offers ${facts.bedrooms} bedroom${facts.bedrooms === 1 ? "" : "s"} and ${facts.bathrooms} bathroom${facts.bathrooms === 1 ? "" : "s"}${highlights.length ? `, plus ${highlights.map((h) => h.toLowerCase()).join(", ")}` : ""}.`,
-    lifestyleParagraph,
-    locationParagraph,
-    forRent
-      ? `Offered ${facts.furnished ? "furnished" : "unfurnished"} from ${facts.available_from || "now"}. All costs are listed transparently — rent, utilities estimate and deposit — so you know the total before you enquire. Zouza charges tenants nothing.`
-      : `Offered for sale directly by the owner with full price transparency and a verification trail, so buyers can move forward with confidence.`,
-  ].join("\n\n");
+    `This ${facts.size_m2} m² ${typeLabel.toLowerCase()} in ${place} is ${forRent ? "to rent" : "for sale"}. It has ${facts.bedrooms} bedroom${facts.bedrooms === 1 ? "" : "s"} and ${facts.bathrooms} bathroom${facts.bathrooms === 1 ? "" : "s"}${highlights.length ? `, plus ${highlights.map((h) => h.toLowerCase()).join(", ")}` : ""}.`,
+    facts.notes.trim(),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
+  const extras = [
+    facts.utilities_monthly ? `Utilities: ${formatPrice(facts.utilities_monthly)} a month.` : "",
+    facts.deposit ? `Deposit: ${formatPrice(facts.deposit)}.` : "",
+  ].filter(Boolean);
   const priceExplanation = forRent
-    ? `Monthly rent is ${formatPrice(facts.price)}${
-        facts.utilities_monthly
-          ? `, with utilities estimated at ${formatPrice(facts.utilities_monthly)}/month`
-          : ""
-      }. The deposit is ${formatPrice(facts.deposit ?? facts.price)}, and Zouza adds no fee of any kind. Total due at move-in: ${formatPrice(
-        totalMoveIn({
-          price_monthly: facts.price,
-          utilities_monthly: facts.utilities_monthly,
-          deposit: facts.deposit ?? facts.price,
-        }),
-      )}. No hidden costs, and no commission on your rent.`
-    : `The asking price is ${formatPrice(facts.price)}. Purchase taxes and notary fees vary by region and buyer situation — Zouza shows an indicative placeholder and always recommends independent advice. There is no agency commission built into this price, and Zouza takes no cut of the sale.`;
+    ? [`Monthly rent: ${formatPrice(facts.price)}.`, ...extras, "Zouza adds no fee."].join(" ")
+    : `Asking price: ${formatPrice(facts.price)}. Ask a local adviser about taxes and purchase costs.`;
 
-  const ownerRulesSummary = facts.owner_rules.trim()
-    ? `House rules set by the owner: ${facts.owner_rules.trim()}`
-    : `The owner has not set special house rules. Standard respectful use applies${facts.pets_allowed ? "; pets are welcome" : "; pets on request"}.`;
+  const ownerRulesSummary = facts.owner_rules.trim() ? `House rules set by the owner: ${facts.owner_rules.trim()}` : "";
 
   const faq = [
-    {
-      question: forRent ? "Is the property still available?" : "Is the property still for sale?",
-      answer: `Yes — this listing is live. ${forRent && facts.available_from ? `Available from ${facts.available_from}.` : "You can request a viewing directly on this page."}`,
-    },
-    {
-      question: "Are pets allowed?",
-      answer: facts.pets_allowed
-        ? "Yes, pets are welcome. Please mention your pet in your first message."
-        : "Pets are not accepted by default, but you can ask the owner about your specific situation.",
-    },
-    {
-      question: forRent ? "What is included in the price?" : "What is included in the sale?",
-      answer: forRent
-        ? `The rent covers the property itself${facts.furnished ? ", furnished as shown" : ""}. Utilities are ${facts.utilities_monthly ? `estimated separately at ${formatPrice(facts.utilities_monthly)}/month` : "paid separately by the tenant"}.`
-        : `The sale includes the property as shown${facts.furnished ? ", with furniture negotiable" : ""}. Fixtures and fittings are listed in the exposé.`,
-    },
-    {
-      question: "When can I visit?",
-      answer: "Use “Request viewing” to propose a date; the owner confirms directly.",
-    },
-    {
-      question: "Is there parking?",
-      answer: facts.garage
-        ? "Yes — the property includes a garage / secure parking space."
-        : "No private garage is listed — ask the owner about parking.",
-    },
-    {
-      question: "Is it suitable for remote work?",
-      answer: facts.bedrooms > 1
-        ? "A spare bedroom can work as a home office. Internet speed isn't part of this listing's data — ask the owner through the message button."
-        : "Internet speed isn't part of this listing's data — ask the owner through the message button.",
-    },
+    { question: "Are pets allowed?", answer: facts.pets_allowed ? "Yes, pets are allowed." : "No, pets are not listed as allowed." },
+    { question: "Is it furnished?", answer: facts.furnished ? "Yes, it is furnished." : "It isn't listed as furnished." },
+    { question: "Is there parking?", answer: facts.garage ? "Yes, parking is included." : "No parking is listed. Ask the owner about it." },
+    { question: "When can I visit?", answer: "Use “Request viewing” to propose a date; the owner confirms directly." },
   ];
 
   const agentKnowledgeBase = [
@@ -168,9 +119,9 @@ function mockGenerate(facts: ListingFacts): GeneratedListingContent {
     `Location: ${facts.address_area}, ${facts.city}, ${facts.country}`,
     `Amenities: ${[facts.pool && "pool", facts.sea_view && "sea view", facts.garage && "garage", facts.furnished && "furnished", facts.pets_allowed && "pets allowed"].filter(Boolean).join(", ") || "standard"}`,
     forRent
-      ? `Pricing: ${formatPrice(facts.price)}/month, utilities ~${formatPrice(facts.utilities_monthly ?? 0)}, deposit ${formatPrice(facts.deposit ?? facts.price)}, no Zouza fee to the tenant`
+      ? `Pricing: ${formatPrice(facts.price)}/month, utilities ${facts.utilities_monthly ? formatPrice(facts.utilities_monthly) : "not stated"}, deposit ${facts.deposit ? formatPrice(facts.deposit) : "not stated"}, no Zouza fee to the tenant`
       : `Pricing: asking ${formatPrice(facts.price)}, direct from owner`,
-    `Availability: ${facts.available_from || "immediately"}`,
+    `Availability: ${facts.available_from || "not stated"}`,
     `Owner rules: ${facts.owner_rules || "none specified"}`,
     `Notes: ${facts.notes || "—"}`,
   ];
@@ -182,18 +133,11 @@ function mockGenerate(facts: ListingFacts): GeneratedListingContent {
     featureBullets,
     lifestyleParagraph,
     locationParagraph,
-    idealProfile: forRent
-      ? `Ideal for ${facts.bedrooms > 2 ? "a family or sharers" : facts.bedrooms === 2 ? "a couple or remote-working professional" : "a single professional or couple"} looking for ${facts.furnished ? "a move-in-ready home" : "a long-term base"} in ${facts.city}${facts.pets_allowed ? ", pet owners welcome" : ""}.`
-      : `Ideal for buyers seeking ${facts.sea_view ? "a sea-view" : "a well-located"} ${typeLabel.toLowerCase()} in ${facts.city} — as a primary home, holiday base or rental investment.`,
+    idealProfile: "",
     priceExplanation,
     ownerRulesSummary,
-    verificationChecklist: [
-      "Owner identity check",
-      "Proof of ownership or listing authorisation",
-      "Address and cadastral cross-check",
-      "Photo authenticity review",
-      "Optional video walkthrough",
-    ],
+    // Zouza checks nothing yet, so it lists no checks.
+    verificationChecklist: [],
     faq,
     agentKnowledgeBase,
     translations: Object.fromEntries(
@@ -238,7 +182,7 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
   if (/(includ|price|cost|fee|total|how much|utilities|deposit)/.test(q)) {
     if (rentMode) {
       const total = totalMoveIn(listing);
-      return `The monthly rent is ${formatPrice(listing.price_monthly ?? 0)}${listing.utilities_monthly ? `, plus roughly ${formatPrice(listing.utilities_monthly)} in utilities` : ""}. The deposit is ${formatPrice(listing.deposit ?? 0)}, and Zouza charges you nothing — owners pay a flat €20/month to list, so there is no commission on your rent. Total due at move-in: ${formatPrice(total)} — no hidden costs.`;
+      return `The monthly rent is ${formatPrice(listing.price_monthly ?? 0)}${listing.utilities_monthly ? `, plus roughly ${formatPrice(listing.utilities_monthly)} in utilities` : ""}. The deposit is ${formatPrice(listing.deposit ?? 0)}, and Zouza charges you nothing, so there is no commission on your rent. Total due at move-in: ${formatPrice(total)} — no hidden costs.`;
     }
     return `The asking price is ${formatPrice(listing.price_sale ?? 0)}, direct from the owner with no agency commission on top. Purchase taxes and notary fees depend on the region and your situation.`;
   }
@@ -272,7 +216,7 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
       : "There is no private pool at this property.";
   }
   if (/(verif|scam|real|trust|fake)/.test(q)) {
-    return `${listing.verified_owner ? "The owner's identity has been verified by Zouza" : "Owner verification is in progress"}${listing.verified_property ? ", and the property itself has passed our verification checks" : ""}${listing.last_verified_at ? ` (last checked ${listing.last_verified_at.slice(0, 10)})` : ""}. You can also report anything that looks off.`;
+    return `${listing.verified_owner ? "The owner's identity has been verified by Zouza" : "Zouza has not verified this owner"}${listing.verified_property ? ", and the property itself has passed our verification checks" : ""}${listing.last_verified_at ? ` (last checked ${listing.last_verified_at.slice(0, 10)})` : ""}. You can also report anything that looks off.`;
   }
   if (/(rule|smok|party|guest)/.test(q)) {
     return listing.owner_rules

@@ -6,7 +6,6 @@ import { ListingCard } from "@/components/listing-card";
 import { ThinkingDots } from "@/components/motion/thinking-dots";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
-import { MOCK_LISTINGS } from "@/lib/mock-data";
 import type { Listing, SearchMatch } from "@/lib/types";
 import { ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
@@ -21,7 +20,14 @@ const EXAMPLES = [
   "4-bedroom family home in Valencia",
 ];
 
-export function AiSearchClient({ initialQuery = "" }: { initialQuery?: string }) {
+export function AiSearchClient({
+  initialQuery = "",
+  listings,
+}: {
+  initialQuery?: string;
+  /** Shown before the first search. */
+  listings: Listing[];
+}) {
   const seed = initialQuery.trim();
 
   // A query arriving in the URL (/ai-search?q=…) seeds the state directly, so
@@ -60,7 +66,7 @@ export function AiSearchClient({ initialQuery = "" }: { initialQuery?: string })
   const refined = useMemo(() => {
     const base: (Listing & { match_reason?: string })[] = submitted
       ? results.map((r) => ({ ...r.listing, match_reason: `${r.match_percent}% match — ${r.match_reason}` }))
-      : MOCK_LISTINGS;
+      : listings;
     return base.filter((l) => {
       if (minBeds > 0 && l.bedrooms < minBeds) return false;
       if (maxBudget !== "" && maxBudget > 0) {
@@ -69,7 +75,7 @@ export function AiSearchClient({ initialQuery = "" }: { initialQuery?: string })
       }
       return true;
     });
-  }, [submitted, results, minBeds, maxBudget]);
+  }, [submitted, results, listings, minBeds, maxBudget]);
 
   async function runSearch(q: string) {
     const trimmed = q.trim();

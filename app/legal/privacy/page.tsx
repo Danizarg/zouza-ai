@@ -1,69 +1,93 @@
 import { LegalPage, LegalSection } from "@/components/legal-page";
+import { OPERATOR, SUPPORT_EMAIL } from "@/lib/legal";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="2 July 2026">
-      <LegalSection title="1. What we collect">
+    <LegalPage title="Privacy policy" updated="12 December 2026">
+      <LegalSection title="1. Who is responsible">
         <p>
-          Account details (name, email), listing content and photos you
-          upload, messages exchanged through the platform, viewing requests,
-          reviews, and contact form or waitlist submissions.
+          This policy covers zouza.ai and the Zouza app.
+          {OPERATOR ? ` The controller of your data is ${OPERATOR.name}, ${OPERATOR.address}.` : " Zouza is the controller of your data."}{" "}
+          Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">{SUPPORT_EMAIL}</a>.
         </p>
       </LegalSection>
 
-      <LegalSection title="2. How we use it">
+      <LegalSection title="2. What we collect">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Account: name, email address and password (stored only in scrambled form).</li>
+          <li>What you publish: listings, their area, price, photos and reviews.</li>
+          <li>What you send: messages, viewing requests, reports, blocks and contact or early-access forms.</li>
+          <li>Saved homes.</li>
+          <li>
+            What you say or type to Suzi, including your voice if you use the microphone, and your
+            location if you allow it in the app.
+          </li>
+          <li>Technical data such as your IP address, which our hosting needs to serve pages and limit abuse.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="3. Why we use it">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>To run your account and the marketplace (to perform our contract with you).</li>
+          <li>To keep it safe: content filtering, reports, bans and abuse limits (our legitimate interest).</li>
+          <li>To answer you when you write to us.</li>
+          <li>For the microphone and location, only with your permission, which you can withdraw in your device or browser settings.</li>
+        </ul>
+        <p>We do not sell personal data, and we do not use advertising trackers.</p>
+      </LegalSection>
+
+      <LegalSection title="4. Who sees it">
         <p>
-          To operate the marketplace: publishing listings, enabling search
-          and messaging, generating AI listing content from the facts and
-          photos you provide, verifying owners and properties, and replying
-          to enquiries or support requests.
+          Published listings and your name on them are public. Messages are visible to the two people
+          in the conversation, and viewing requests to you and the listing&rsquo;s owner. Your email
+          address is not shown to other users. We may read reported content to act on the report.
         </p>
       </LegalSection>
 
-      <LegalSection title="3. AI processing">
+      <LegalSection title="5. Services that process data for us">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Supabase: database, sign-in and photo storage, hosted in the EU (Ireland).</li>
+          <li>Vercel: hosting of the website.</li>
+          <li>Namecheap Private Email: account, notification and support email.</li>
+          <li>
+            OpenAI: to answer what you ask Suzi, understand searches, write
+            listings, turn speech into text and text into speech, and check listing photos for prohibited
+            content.
+          </li>
+          <li>Your browser or phone may also turn your speech into text using its maker&rsquo;s service.</li>
+        </ul>
         <p>
-          Photos and property facts you submit may be processed by AI
-          services (our own systems, or third-party AI providers when
-          configured) to generate listing descriptions, FAQs, translations,
-          and AI assistant responses. We do not use your data to train
-          third-party foundation models beyond what is required to generate
-          your own listing content.
+          Some of these companies are based in the United States, so data may be processed outside
+          the EU under their data protection terms. Do not tell Suzi anything you would not want
+          processed this way.
         </p>
       </LegalSection>
 
-      <LegalSection title="4. Storage">
+      <LegalSection title="6. How long we keep it">
         <p>
-          When connected, listing data and photos are stored using Supabase
-          (database, authentication and file storage). If Supabase is not
-          configured, the demo runs in a local mock mode and some data (such
-          as saved homes or draft listings) is stored only in your browser.
+          Account data is kept while your account exists. Deleting your account removes your profile,
+          listings, photos, messages, saved homes, viewing requests, reviews and the reports you
+          filed, including the other person&rsquo;s copy of your conversations. Reports about you,
+          and messages to our support address, may be kept as long as needed to handle them and meet
+          legal duties. Copies in backups disappear as the backups expire.
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Sharing">
+      <LegalSection title="7. Your rights">
         <p>
-          We do not sell personal data. Listing details you choose to
-          publish are visible to other users of the marketplace by design.
-          Messages are visible only to the participants in a conversation.
+          You can ask for a copy of your data, correct it, delete it, restrict or object to its use,
+          or take it elsewhere. Delete your account from your dashboard or in the app, or write to{" "}
+          {SUPPORT_EMAIL}. You can also complain to your data protection authority.
         </p>
       </LegalSection>
 
-      <LegalSection title="6. Your rights">
+      <LegalSection title="8. Cookies and browser storage">
         <p>
-          You may request access to, correction of, or deletion of your
-          personal data by contacting us through the{" "}
-          <a href="/contact" className="underline hover:text-ink">contact page</a>.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="7. Cookies">
-        <p>
-          We use essential cookies/local storage required for authentication
-          sessions and basic functionality (such as remembering saved
-          homes). We do not currently use third-party advertising trackers.
+          We use only what the site needs: cookies that keep you signed in, and storage in your
+          browser for saved homes and small preferences.
         </p>
       </LegalSection>
     </LegalPage>

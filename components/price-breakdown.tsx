@@ -43,8 +43,8 @@ export function PriceBreakdown({ listing }: { listing: Listing }) {
           </dd>
         </div>
         <p className="pt-3 text-xs leading-relaxed text-muted">
-          Zouza charges tenants nothing. Owners pay a flat €20/month to list
-          — there is no commission or booking fee on top of your rent.
+          Zouza charges nothing — there is no commission or booking fee on top
+          of your rent.
         </p>
       </dl>
     );
@@ -57,12 +57,11 @@ export function PriceBreakdown({ listing }: { listing: Listing }) {
       <Row label="Zouza fee" value="€0 — never any" />
       <Row
         label="Taxes & notary fees"
-        value="Vary by region (placeholder)"
+        value="Vary by region"
         muted
       />
       <p className="pt-3 text-xs leading-relaxed text-muted">
-        Zouza takes no cut of the sale price — owners pay a flat €20/month to
-        list. Purchase taxes, notary and registry fees depend on the region
+        Zouza takes no cut of the sale price. Purchase taxes, notary and registry fees depend on the region
         and your situation; Zouza does not provide legal or tax advice, so
         always confirm final costs with an independent professional.
       </p>
