@@ -1,6 +1,6 @@
 import { allowModelCall } from "@/lib/ai/rate-limit";
 import { json, tooLarge } from "@/lib/suza/http";
-import OpenAI from "openai";
+import { moderateImage } from "@/lib/photos/screen";
 
 /**
  * POST /api/photos/screen — checks one listing photo before it is published,
@@ -47,20 +47,5 @@ export async function POST(request: Request) {
 
   if (!process.env.OPENAI_API_KEY) return unchecked();
   if (!(await allowModelCall("photo"))) return json({ error: "Too many requests." }, 429);
-
-  try {
-    const result = await new OpenAI({ maxRetries: 1, timeout: 20_000 }).moderations.create({
-      model: process.env.ZOUZA_MODERATION_MODEL || "omni-moderation-latest",
-      input: [{ type: "image_url", image_url: { url: imageUrl } }],
-    });
-    const verdict = result.results[0];
-    if (!verdict) return unchecked();
-    const categories = Object.entries(verdict.categories)
-      .filter(([, hit]) => hit)
-      .map(([name]) => name);
-    return json({ checked: true, allowed: !verdict.flagged, categories });
-  } catch (e) {
-    console.warn("[photos/screen] failed", e);
-    return unchecked();
-  }
+  return json(await moderateImage(imageUrl));
 }
