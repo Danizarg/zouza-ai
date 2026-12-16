@@ -3,6 +3,7 @@ import {
   billingEnabled,
   currentSubscription,
   ensureCustomer,
+  expireOpenCheckouts,
   payerFor,
   priceIdFor,
   sameOrigin,
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 
     // One subscription per person: changing or cancelling happens in the portal.
     const existing = await currentSubscription(customer);
-    if (existing && ENTITLED_STATUSES.includes(existing.status)) {
+    if (existing && [...ENTITLED_STATUSES, "unpaid", "paused"].includes(existing.status)) {
       const portal = await stripe().billingPortal.sessions.create({
         customer,
         return_url: `${origin}/dashboard/billing`,
@@ -44,6 +45,8 @@ export async function POST(request: Request) {
       return NextResponse.redirect(portal.url, 303);
     }
 
+    // Only one payment page at a time, so two tabs can't end in two subscriptions.
+    await expireOpenCheckouts(customer);
     const session = await stripe().checkout.sessions.create({
       mode: "subscription",
       customer,
@@ -51,6 +54,11 @@ export async function POST(request: Request) {
       line_items: [{ price: await priceIdFor(plan), quantity: 1 }],
       subscription_data: { metadata: { user_id: payer.id } },
       allow_promotion_codes: true,
+      // VAT on top of the price, worked out from the address. Businesses can enter their VAT number.
+      automatic_tax: { enabled: true },
+      billing_address_collection: "required",
+      customer_update: { address: "auto", name: "auto" },
+      tax_id_collection: { enabled: true },
       success_url: `${origin}/dashboard/billing?paid=1`,
       cancel_url: `${origin}/pricing`,
     });

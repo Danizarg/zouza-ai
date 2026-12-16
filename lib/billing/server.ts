@@ -103,6 +103,8 @@ export async function priceIdFor(plan: PaidPlan): Promise<string> {
     {
       currency: "eur",
       unit_amount: plan.amount,
+      // VAT is added on top. The tax code comes from the preset in Stripe's Tax settings.
+      tax_behavior: "exclusive",
       recurring: { interval: "month" },
       lookup_key: plan.lookupKey,
       product_data: { name: `Zouza ${plan.name}` },
@@ -145,11 +147,53 @@ export async function syncCustomer(customerId: string): Promise<void> {
   if (error) throw new Error(`subscriptions update: ${error.message}`);
 }
 
+/** Closes payment pages this customer opened and never finished, so none can be paid later. */
+export async function expireOpenCheckouts(customerId: string): Promise<void> {
+  const client = stripe();
+  const { data } = await client.checkout.sessions.list({ customer: customerId, status: "open", limit: 100 });
+  for (const session of data) {
+    try {
+      await client.checkout.sessions.expire(session.id);
+    } catch (e) {
+      // It may have been paid or have expired since we listed it; anything else is a real failure.
+      if ((await client.checkout.sessions.retrieve(session.id)).status === "open") throw e;
+    }
+  }
+}
+
+/**
+ * Ends the subscription that a payment belongs to, after that payment was refunded in
+ * full, disputed, or flagged as fraud. Payments that aren't for a subscription are left alone.
+ */
+export async function endSubscriptionPaidBy(paymentIntentId: string): Promise<void> {
+  const client = stripe();
+  const { data } = await client.invoicePayments.list({
+    payment: { type: "payment_intent", payment_intent: paymentIntentId },
+    limit: 1,
+  });
+  const invoiceRef = data[0]?.invoice;
+  if (!invoiceRef) return;
+  const invoice = await client.invoices.retrieve(typeof invoiceRef === "string" ? invoiceRef : invoiceRef.id!);
+  const subscriptionRef = invoice.parent?.subscription_details?.subscription;
+  if (!subscriptionRef) return;
+
+  let subscription = await client.subscriptions.retrieve(
+    typeof subscriptionRef === "string" ? subscriptionRef : subscriptionRef.id,
+  );
+  if (subscription.status !== "canceled" && subscription.status !== "incomplete_expired") {
+    subscription = await client.subscriptions.cancel(subscription.id);
+  }
+  const { customer } = subscription;
+  await syncCustomer(typeof customer === "string" ? customer : customer.id);
+}
+
 /** Stops all charging for a person, now. Used before their account is deleted. */
 export async function cancelSubscriptionsFor(userId: string): Promise<void> {
   if (!billingEnabled()) return;
   const customerId = await customerIdFor(userId);
   if (!customerId) return;
+  // Payment pages first: one paid after this point would start a new subscription.
+  await expireOpenCheckouts(customerId);
   const client = stripe();
   const { data } = await client.subscriptions.list({ customer: customerId, limit: 100 });
   for (const s of data) await client.subscriptions.cancel(s.id);

@@ -13,6 +13,7 @@ export function PlansSection({ problem }: { problem: boolean }) {
           <h2 className="mt-3 text-3xl font-semibold text-ink">Plans for owners and agencies</h2>
           <p className="mt-3 text-muted">
             Your first live listing is free. Paid plans are monthly and you can cancel at any time.
+            Prices are before VAT, which is added at checkout where it applies.
           </p>
           {problem ? (
             <p role="alert" className="mt-4 text-sm text-danger">
@@ -34,7 +35,7 @@ export function PlansSection({ problem }: { problem: boolean }) {
               <p className="eyebrow">{plan.name}</p>
               <p className="mt-4 flex items-baseline gap-1.5">
                 <span className="font-display text-4xl font-semibold text-ink">{plan.price}</span>
-                <span className="text-sm text-muted">/ month</span>
+                <span className="text-sm text-muted">/ month + VAT</span>
               </p>
               <p className="mt-2 text-sm text-muted">{plan.tagline}</p>
               <ul className="mt-6 flex-1 space-y-3">
