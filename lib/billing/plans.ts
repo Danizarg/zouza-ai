@@ -1,5 +1,6 @@
 /**
- * The paid plans, in one place. Prices are euros a month.
+ * The paid plans, in one place. Prices are euros a month, before VAT: Stripe Tax adds
+ * the VAT on top at checkout.
  *
  * `features` is what the pricing page promises, so only list what the product
  * actually does today. The listing and photo limits are enforced by the database
@@ -29,7 +30,7 @@ export const PAID_PLANS: PaidPlan[] = [
     name: "Plus",
     amount: 999,
     price: "€9.99",
-    lookupKey: "zouza_plus_monthly_999",
+    lookupKey: "zouza_plus_monthly_999_exvat",
     listings: 2,
     photos: 20,
     tagline: "For a second home on the market.",
@@ -40,7 +41,7 @@ export const PAID_PLANS: PaidPlan[] = [
     name: "Pro",
     amount: 2499,
     price: "€24.99",
-    lookupKey: "zouza_pro_monthly_2499",
+    lookupKey: "zouza_pro_monthly_2499_exvat",
     listings: 5,
     photos: 20,
     tagline: "For owners with a few properties.",
@@ -52,7 +53,7 @@ export const PAID_PLANS: PaidPlan[] = [
     name: "Agency",
     amount: 7999,
     price: "€79.99",
-    lookupKey: "zouza_agency_monthly_7999",
+    lookupKey: "zouza_agency_monthly_7999_exvat",
     listings: 50,
     photos: 40,
     tagline: "For agencies and larger portfolios.",
