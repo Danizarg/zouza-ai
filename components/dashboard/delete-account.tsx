@@ -16,6 +16,16 @@ export function DeleteAccount() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase || typed !== "DELETE") return;
     setState("deleting");
+    // First, while the session can still prove who is asking: stop any paid plan and remove stored photos.
+    const cleared = await fetch("/api/photos/delete", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ all: true }),
+    }).catch(() => null);
+    if (!cleared?.ok) {
+      setState("failed");
+      return;
+    }
     const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
     if (error) {
       setState("failed");

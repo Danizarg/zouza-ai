@@ -1,14 +1,19 @@
+import { PlansSection } from "@/components/billing/plans-section";
 import { Reveal } from "@/components/reveal";
 import { buttonClasses } from "@/components/ui/button";
+import { billingEnabled } from "@/lib/billing/server";
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description:
-    "Zouza is free: free to search, free to list, no commission.",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: "Pricing",
+    description: billingEnabled()
+      ? "Free to search and free to list your first home. Monthly plans for more. No commission."
+      : "Zouza is free: free to search, free to list, no commission.",
+  };
+}
 
 const ownerIncludes = [
   "Suzi writes your listing from your answers",
@@ -32,7 +37,13 @@ const example = [
   { dt: "Zouza fee", dd: "€0" },
 ] as const;
 
-export default function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ problem?: string }>;
+}) {
+  const paid = billingEnabled();
+  const problem = Boolean((await searchParams).problem);
   return (
     <div>
       <section className="border-b border-border bg-paper-2 py-16 md:py-20">
@@ -40,10 +51,10 @@ export default function PricingPage() {
           <Reveal>
             <p className="eyebrow">Pricing</p>
             <h1 className="mt-3 text-4xl font-semibold text-ink sm:text-5xl">
-              Free to search. Free to list.
+              {paid ? "Free to search. Your first listing is free." : "Free to search. Free to list."}
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              No subscription, no commission, no booking fee.
+              {paid ? "No commission and no booking fee. Pay monthly only if you want more homes live." : "No subscription, no commission, no booking fee."}
             </p>
           </Reveal>
         </div>
@@ -58,7 +69,7 @@ export default function PricingPage() {
                 <span className="font-display text-5xl font-semibold text-ink">Free</span>
               </p>
               <p className="mt-2 text-sm text-muted">
-                List your home and keep it live at no cost.
+                {paid ? "One home live at no cost, with up to 15 photos." : "List your home and keep it live at no cost."}
               </p>
               <ul className="mt-6 flex-1 space-y-3">
                 {ownerIncludes.map((item) => (
@@ -96,6 +107,8 @@ export default function PricingPage() {
           </Reveal>
         </div>
       </section>
+
+      {paid ? <PlansSection problem={problem} /> : null}
 
       <section className="border-t border-border bg-paper-2 py-16 md:py-20">
         <div className="container-page grid gap-10 lg:grid-cols-2">

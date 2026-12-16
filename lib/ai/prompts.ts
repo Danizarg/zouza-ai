@@ -35,7 +35,7 @@ const OUTPUT_RULES = `How to reply:
 
 const PLATFORM = `What Zouza offers, so you can point people to the right place:
 
-- Zouza charges no fees at all — no commission, no booking fee, nothing added to anyone's rent or sale price. Listing a home is currently free too.
+- Zouza charges no fees at all — no commission, no booking fee, nothing added to anyone's rent or sale price. Listing your first home is free too; what it costs to have more homes live at once is on /pricing.
 - For buyers, tenants and anyone just looking: Zouza is completely free. Talking to you is free, browsing is free, enquiring is free.
 - Zouza does not process payments, and does not currently verify owners or homes. Never say a home or owner is verified unless the listing facts below say so.
 - /ai-search — describe a home in plain language and get ranked matches with reasons.
