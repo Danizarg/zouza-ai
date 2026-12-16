@@ -1,3 +1,4 @@
+import { cancelSubscriptionsFor } from "@/lib/billing/server";
 import { userIdFor } from "@/lib/photos/auth";
 import { deletePhoto, keyFromUrl, listPhotos, r2Configured } from "@/lib/r2";
 import { json, tooLarge } from "@/lib/suza/http";
@@ -5,7 +6,9 @@ import { json, tooLarge } from "@/lib/suza/http";
 /**
  * POST /api/photos/delete — removes the caller's own photos from R2.
  *   JSON { urls: string[] }  the stored addresses of photos to remove, or
- *   JSON { all: true }       everything the caller has stored (account deletion).
+ *   JSON { all: true }       everything the caller has stored. This is the step the app and
+ *                            the website take before deleting an account, so it also stops
+ *                            any paid plan first: nobody may be charged for a deleted account.
  * Only keys under the caller's own id are ever touched. Answers { deleted }.
  * Auth is the same as /api/photos/upload.
  */
@@ -16,9 +19,17 @@ export async function POST(request: Request) {
   if (tooLarge(request, 64_000)) return json({ error: "Request too large." }, 413);
   const userId = await userIdFor(request);
   if (!userId) return json({ error: "Sign in first." }, 401);
+  const body = (await request.json().catch(() => null)) as { urls?: unknown; all?: unknown } | null;
+  if (body?.all === true) {
+    try {
+      await cancelSubscriptionsFor(userId);
+    } catch (e) {
+      console.error("[photos/delete] couldn't cancel the subscription", e);
+      return json({ error: "billing_unavailable" }, 502);
+    }
+  }
   if (!r2Configured()) return json({ deleted: 0, skipped: true });
 
-  const body = (await request.json().catch(() => null)) as { urls?: unknown; all?: unknown } | null;
   try {
     let keys: string[];
     if (body?.all === true) {

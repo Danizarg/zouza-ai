@@ -1,5 +1,6 @@
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { requireViewer } from "@/lib/auth/server";
+import { billingEnabled } from "@/lib/billing/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   await requireViewer("/dashboard");
   return (
     <div className="flex flex-col lg:flex-row">
-      <DashboardSidebar />
+      <DashboardSidebar billing={billingEnabled()} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

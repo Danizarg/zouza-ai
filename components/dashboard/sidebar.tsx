@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import {
   Building2,
+  CreditCard,
   Heart,
   LayoutDashboard,
   MessageCircle,
@@ -19,11 +20,13 @@ const links = [
   { href: "/dashboard#profile", label: "Profile", icon: User },
 ] as const;
 
-export function DashboardSidebar() {
+const billingLink = { href: "/dashboard/billing", label: "Plan and billing", icon: CreditCard };
+
+export function DashboardSidebar({ billing = false }: { billing?: boolean }) {
   const pathname = usePathname();
   return (
     <nav className="flex gap-1 overflow-x-auto border-b border-border bg-white px-4 py-3 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4">
-      {links.map((link) => {
+      {[...links, ...(billing ? [billingLink] : [])].map((link) => {
         const active = pathname === link.href.split("#")[0] && !link.href.includes("#");
         return (
           <Link

@@ -46,6 +46,9 @@ async function abandon(supabase: SupabaseClient, listingId: string, r2Urls: stri
 function describe(error: { code?: string; message?: string } | null): string {
   switch (error?.code) {
     case "23514":
+      if (error.message?.includes("listing_limit")) {
+        return "You've reached the number of live listings on your plan. Unpublish one, or see Plan and billing in your dashboard.";
+      }
       return error.message?.includes("content_rejected")
         ? "Some of the wording was rejected by our content filter. Adjust the text and try again."
         : "One of the values isn't valid. Check the facts and try again.";
