@@ -1,5 +1,5 @@
 /** Recorded on the profile at sign-up (`profiles.terms_version`). Bump when the Terms change. */
-export const TERMS_VERSION = "2026-12-12";
+export const TERMS_VERSION = "2026-12-24";
 
 export const SUPPORT_EMAIL = "info@zouza.ai";
 
