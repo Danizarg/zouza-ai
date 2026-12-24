@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="12 December 2026">
+    <LegalPage title="Privacy policy" updated="24 December 2026">
       <LegalSection title="1. Who is responsible">
         <p>
           This policy covers zouza.ai and the Zouza app.
@@ -22,6 +22,11 @@ export default function PrivacyPage() {
           <li>What you send: messages, viewing requests, reports, blocks and contact or early-access forms.</li>
           <li>Saved homes.</li>
           <li>
+            Paid plans: which plan you have, its status and renewal date, your Stripe customer
+            number and, if you give them at checkout, your billing name, address and VAT number. Your
+            card details go straight to Stripe and never reach us.
+          </li>
+          <li>
             What you say or type to Suzi, including your voice if you use the microphone, and your
             location if you allow it in the app.
           </li>
@@ -32,6 +37,7 @@ export default function PrivacyPage() {
       <LegalSection title="3. Why we use it">
         <ul className="list-disc space-y-1 pl-5">
           <li>To run your account and the marketplace (to perform our contract with you).</li>
+          <li>To take payment for paid plans, issue invoices and keep the records tax law requires (contract and legal duty).</li>
           <li>To keep it safe: content filtering, reports, bans and abuse limits (our legitimate interest).</li>
           <li>To answer you when you write to us.</li>
           <li>For the microphone and location, only with your permission, which you can withdraw in your device or browser settings.</li>
@@ -49,8 +55,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="5. Services that process data for us">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Supabase: database, sign-in and photo storage, hosted in the EU (Ireland).</li>
+          <li>Supabase: database and sign-in, hosted in the EU (Ireland).</li>
+          <li>Cloudflare: storage and delivery of listing photos.</li>
           <li>Vercel: hosting of the website.</li>
+          <li>Stripe: payments, invoices and VAT for paid plans.</li>
           <li>Namecheap Private Email: account, notification and support email.</li>
           <li>
             OpenAI: to answer what you ask Suzi, understand searches, write
@@ -72,7 +80,9 @@ export default function PrivacyPage() {
           listings, photos, messages, saved homes, viewing requests, reviews and the reports you
           filed, including the other person&rsquo;s copy of your conversations. Reports about you,
           and messages to our support address, may be kept as long as needed to handle them and meet
-          legal duties. Copies in backups disappear as the backups expire.
+          legal duties. Invoices and payment records are kept for as long as tax and accounting law
+          requires, even after you delete your account. Copies in backups disappear as the backups
+          expire.
         </p>
       </LegalSection>
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Terms of use" };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="12 December 2026">
+    <LegalPage title="Terms of use" updated="24 December 2026">
       <LegalSection title="1. What Zouza is">
         <p>
           Zouza is a marketplace for homes, available on zouza.ai and in the Zouza app. We are an
@@ -31,11 +31,39 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="3. Price">
+      <LegalSection title="3. Price, paid plans and cancellation">
         <p>
-          Searching, listing and messaging are currently free, and Zouza takes no commission. If we
-          introduce a paid service we will say so clearly first, and you will not be charged for
-          anything you have not agreed to.
+          Searching, messaging and your first live listing (up to 15 photos) are free, and Zouza
+          takes no commission on any rent or sale. If you want more homes live, you can choose a
+          monthly plan on the <Link href="/pricing" className="underline hover:text-ink">pricing page</Link>.
+          The number of live listings and photos per home for each plan is shown there. Anything we
+          have not agreed with you in advance is never charged.
+        </p>
+        <p>
+          <strong>Billing.</strong> Prices on the pricing page are in euros per month and exclude
+          VAT, which is added at checkout where it applies. Plans renew automatically every month
+          until you cancel, and are charged to the card you give at checkout. Payments are handled
+          by Stripe; we never see your full card number.
+        </p>
+        <p>
+          <strong>Cancelling.</strong> You can cancel at any time from the billing page of your
+          dashboard (opened through Stripe). A cancelled plan stays active until the end of the
+          month you have already paid for, and is then not renewed. Payments already made are not
+          refunded for the rest of the month, except where the law says otherwise. After a plan ends
+          your homes that are already live stay live, but you cannot publish more homes than the
+          Free plan allows until you choose a plan again. Deleting your account cancels your plan.
+        </p>
+        <p>
+          <strong>Changing prices.</strong> If we change the price of a plan, we will tell you before
+          it applies to you, and you can cancel before the change takes effect.
+        </p>
+        <p>
+          <strong>Right of withdrawal (consumers in the EU).</strong> If you sign up as a consumer,
+          you may withdraw from a paid plan within 14 days of buying it, without giving a reason, by
+          writing to {SUPPORT_EMAIL}. Our service starts immediately after you pay. By buying a plan
+          you ask us to start straight away, and if you then withdraw you pay for the service you have
+          already used up to that point, in proportion to the full monthly price. If you act as a
+          business (for example as an agency), this right does not apply.
         </p>
       </LegalSection>
 
@@ -83,7 +111,8 @@ export default function TermsPage() {
 
       <LegalSection title="8. Money, contracts and verification">
         <p>
-          Zouza does not process payments, collect rent, hold deposits or guarantee rent or a sale.
+          Zouza does not process payments between users: it does not collect rent, hold deposits or
+          guarantee rent or a sale. The only payments we take are for the paid plans in section 3.
           Zouza does not currently verify owners or homes. See the home and check who you are dealing
           with before you sign or pay anything.
         </p>
