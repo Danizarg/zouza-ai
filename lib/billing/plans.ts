@@ -17,6 +17,8 @@ export interface PaidPlan {
   price: string;
   /** Finds this plan's price in Stripe. A new amount needs a new key. */
   lookupKey: string;
+  /** The same plan as an in-app purchase on the iPhone app (App Store Connect product id). */
+  appleProductId: string;
   listings: number;
   photos: number;
   tagline: string;
@@ -31,6 +33,7 @@ export const PAID_PLANS: PaidPlan[] = [
     amount: 999,
     price: "€9.99",
     lookupKey: "zouza_plus_monthly_999_exvat",
+    appleProductId: "ai.zouza.app.plus.monthly",
     listings: 2,
     photos: 20,
     tagline: "For a second home on the market.",
@@ -42,6 +45,7 @@ export const PAID_PLANS: PaidPlan[] = [
     amount: 2499,
     price: "€24.99",
     lookupKey: "zouza_pro_monthly_2499_exvat",
+    appleProductId: "ai.zouza.app.pro.monthly",
     listings: 5,
     photos: 20,
     tagline: "For owners with a few properties.",
@@ -54,6 +58,7 @@ export const PAID_PLANS: PaidPlan[] = [
     amount: 7999,
     price: "€79.99",
     lookupKey: "zouza_agency_monthly_7999_exvat",
+    appleProductId: "ai.zouza.app.agency.monthly",
     listings: 50,
     photos: 40,
     tagline: "For agencies and larger portfolios.",
@@ -64,6 +69,9 @@ export const PAID_PLANS: PaidPlan[] = [
 export const paidPlan = (id: unknown): PaidPlan | undefined => PAID_PLANS.find((p) => p.id === id);
 export const planForLookupKey = (key: string | null | undefined): PaidPlan | undefined =>
   PAID_PLANS.find((p) => p.lookupKey === key);
+
+export const planForAppleProduct = (id: string | null | undefined): PaidPlan | undefined =>
+  PAID_PLANS.find((p) => p.appleProductId === id);
 
 export function planName(id: string): string {
   if (id === "enterprise") return "Enterprise";

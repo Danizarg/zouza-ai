@@ -24,7 +24,9 @@ export default function PrivacyPage() {
           <li>
             Paid plans: which plan you have, its status and renewal date, your Stripe customer
             number and, if you give them at checkout, your billing name, address and VAT number. Your
-            card details go straight to Stripe and never reach us.
+            card details go straight to Stripe and never reach us. If you buy a plan in the iPhone
+            app, Apple takes the payment and we learn only which plan you have, its status and its
+            renewal date.
           </li>
           <li>
             What you say or type to Suzi, including your voice if you use the microphone, and your
@@ -58,7 +60,12 @@ export default function PrivacyPage() {
           <li>Supabase: database and sign-in, hosted in the EU (Ireland).</li>
           <li>Cloudflare: storage and delivery of listing photos.</li>
           <li>Vercel: hosting of the website.</li>
-          <li>Stripe: payments, invoices and VAT for paid plans.</li>
+          <li>Stripe: payments, invoices and VAT for plans bought on the website.</li>
+          <li>
+            RevenueCat: confirms plans bought with Apple&rsquo;s in-app purchase in the iPhone app. It
+            receives your Zouza account number and the purchase and device details needed to do that,
+            not your name or email address.
+          </li>
           <li>Namecheap Private Email: account, notification and support email.</li>
           <li>
             OpenAI: to answer what you ask Suzi, understand searches, write
