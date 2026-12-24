@@ -1,3 +1,4 @@
+import { hasApplePlan } from "@/lib/billing/apple";
 import { paidPlan } from "@/lib/billing/plans";
 import {
   billingEnabled,
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
   if (!plan) return to("/pricing");
 
   try {
+    // Already paying through the App Store: a second plan here would charge them twice.
+    if (await hasApplePlan(payer.id)) return to("/dashboard/billing");
+
     const customer = await ensureCustomer(payer);
     const origin = new URL(request.url).origin;
 

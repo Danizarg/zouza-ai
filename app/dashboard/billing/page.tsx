@@ -34,9 +34,18 @@ export default async function BillingPage({
     .eq("user_id", viewer.id)
     .maybeSingle()) ?? { data: null };
 
-  const paying = Boolean(data && ENTITLED_STATUSES.includes(data.status as string));
-  const plan = paying ? planName(data!.plan as string) : "Free";
-  const until = data?.current_period_end ? formatDate(data.current_period_end as string) : null;
+  // A plan bought in the iPhone app is billed and cancelled by Apple, not by Stripe.
+  const { data: apple } = (await supabase
+    ?.from("apple_subscriptions")
+    .select("plan, status, current_period_end, cancel_at_period_end")
+    .eq("user_id", viewer.id)
+    .maybeSingle()) ?? { data: null };
+  const viaApple = Boolean(apple && ENTITLED_STATUSES.includes(apple.status as string));
+  const shown = viaApple ? apple : data;
+
+  const paying = Boolean(shown && ENTITLED_STATUSES.includes(shown.status as string));
+  const plan = paying ? planName(shown!.plan as string) : "Free";
+  const until = shown?.current_period_end ? formatDate(shown.current_period_end as string) : null;
 
   return (
     <div className="container-page max-w-3xl py-8 md:py-10">
@@ -56,19 +65,25 @@ export default async function BillingPage({
       <div className="mt-6 rounded-xl border border-border bg-surface p-6">
         <p className="eyebrow">Your plan</p>
         <p className="mt-2 font-display text-3xl font-semibold text-ink">{plan}</p>
-        {data?.status === "past_due" ? (
+        {shown?.status === "past_due" ? (
           <p className="mt-2 text-sm text-danger">
             Your last payment didn&rsquo;t go through. Update your card to keep your plan.
           </p>
         ) : null}
         {paying && until ? (
           <p className="mt-2 text-sm text-muted">
-            {data!.cancel_at_period_end ? `Cancelled. You keep it until ${until}.` : `Renews on ${until}.`}
+            {shown!.cancel_at_period_end ? `Cancelled. You keep it until ${until}.` : `Renews on ${until}.`}
+          </p>
+        ) : null}
+        {viaApple ? (
+          <p className="mt-2 text-sm text-muted">
+            Bought in the Zouza app and billed by Apple. To change or cancel it, open Settings on your iPhone,
+            tap your name, then Subscriptions.
           </p>
         ) : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {paying ? (
+          {viaApple ? null : paying ? (
             <form method="post" action="/api/billing/portal">
               <Button type="submit">Manage or cancel</Button>
             </form>

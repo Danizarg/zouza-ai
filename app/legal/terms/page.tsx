@@ -42,12 +42,21 @@ export default function TermsPage() {
         <p>
           <strong>Billing.</strong> Prices on the pricing page are in euros per month and exclude
           VAT, which is added at checkout where it applies. Plans renew automatically every month
-          until you cancel, and are charged to the card you give at checkout. Payments are handled
-          by Stripe; we never see your full card number.
+          until you cancel, and are charged to the card you give at checkout. Payments made on this
+          website are handled by Stripe; we never see your full card number.
         </p>
         <p>
-          <strong>Cancelling.</strong> You can cancel at any time from the billing page of your
-          dashboard (opened through Stripe). A cancelled plan stays active until the end of the
+          <strong>Buying in the iPhone app.</strong> Plans bought in the Zouza app are bought with
+          Apple&rsquo;s in-app purchase. Apple charges you, renews the plan every month, handles
+          refunds under its own terms, and you cancel in Settings on your iPhone (your name, then
+          Subscriptions). Prices in the app are set in the App Store, may differ from the prices on
+          this website, and include VAT where Apple applies it. A plan counts the same whichever way
+          you bought it, but you cannot buy the same plan twice. Deleting your Zouza account does not
+          cancel a plan bought through Apple: cancel it in your iPhone settings first.
+        </p>
+        <p>
+          <strong>Cancelling.</strong> If you bought on this website, you can cancel at any time
+          from the billing page of your dashboard (opened through Stripe). A cancelled plan stays active until the end of the
           month you have already paid for, and is then not renewed. Payments already made are not
           refunded for the rest of the month, except where the law says otherwise. After a plan ends
           your homes that are already live stay live, but you cannot publish more homes than the
@@ -60,7 +69,8 @@ export default function TermsPage() {
         <p>
           <strong>Right of withdrawal (consumers in the EU).</strong> If you sign up as a consumer,
           you may withdraw from a paid plan within 14 days of buying it, without giving a reason, by
-          writing to {SUPPORT_EMAIL}. Our service starts immediately after you pay. By buying a plan
+          writing to {SUPPORT_EMAIL}. For a plan bought through Apple, ask Apple for the refund at
+          reportaproblem.apple.com. Our service starts immediately after you pay. By buying a plan
           you ask us to start straight away, and if you then withdraw you pay for the service you have
           already used up to that point, in proportion to the full monthly price. If you act as a
           business (for example as an agency), this right does not apply.
