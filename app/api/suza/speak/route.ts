@@ -1,8 +1,11 @@
 import { allowModelCall } from "@/lib/ai/rate-limit";
+import { getClip, putClip, r2Configured, voiceClipKey } from "@/lib/r2";
+import { clipDurationMs, isClip, worthKeeping } from "@/lib/suza/clip-cache";
 import { json, tooLarge } from "@/lib/suza/http";
 import { realtimeSpeak } from "@/lib/suza/realtime-tts";
 import { decodeWav, encodeWav, shape, SHAPE_VERSION, TTS_INSTRUCTIONS, TTS_VOICE } from "@/lib/suza/voice";
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 
 /**
  * /api/suza/speak — Suza's voice for the Zouza app.
@@ -11,7 +14,10 @@ import { createHash } from "node:crypto";
  *                  different, so the phone knows its saved clips are stale.
  * POST { text }  → the shaped line as a stereo 16-bit WAV (x-duration-ms header).
  *
- * One request, no stored files: serverless instances share nothing.
+ * A line is paid for once. This instance remembers the last few lines; every other instance
+ * and every later day reads the line from the R2 bucket (voice/<version>/<hash>.wav, see
+ * lib/suza/clip-cache.ts) before it asks a voice model. A new `version` means new keys.
+ * Without R2 configured it behaves as before: synthesise on every miss.
  *
  * Server env: SUZA_TTS_API_KEY or OPENAI_API_KEY. Optional SUZA_TTS_ENGINE
  * ("speech" | "realtime"), SUZA_TTS_MODEL, SUZA_TTS_REALTIME_MODEL, SUZA_TTS_URL,
@@ -51,9 +57,33 @@ function version(): string {
     .slice(0, 8);
 }
 
-// Lines Suza says often are made once per server instance and cost nothing after that.
+// The last few lines this instance served: answered without even a trip to R2.
 const cache = new Map<string, Clip>();
-const pending = new Map<string, Promise<Clip>>();
+type Made = { clip: Clip; persist: boolean };
+const pending = new Map<string, Promise<Made>>();
+
+class RateLimited extends Error {}
+
+/** A line already in the shared store, or null (also on any R2 trouble: the voice model is the fallback). */
+async function readStored(version: string, text: string): Promise<Clip | null> {
+  if (!r2Configured()) return null;
+  try {
+    const wav = await getClip(voiceClipKey(version, text));
+    if (!wav || !isClip(wav)) return null;
+    return { wav, durationMs: clipDurationMs(wav) };
+  } catch (e) {
+    console.warn("[suza/speak] shared store read failed", e);
+    return null;
+  }
+}
+
+async function saveStored(version: string, text: string, clip: Clip): Promise<void> {
+  try {
+    await putClip(voiceClipKey(version, text), clip.wav);
+  } catch (e) {
+    console.warn("[suza/speak] shared store write failed", e);
+  }
+}
 
 async function speechEndpoint(text: string) {
   const res = await fetch(TTS_URL, {
@@ -66,7 +96,7 @@ async function speechEndpoint(text: string) {
   return decodeWav(new Uint8Array(await res.arrayBuffer()));
 }
 
-async function synthesise(text: string): Promise<Clip> {
+async function synthesise(text: string): Promise<{ clip: Clip; engine: Engine }> {
   let failure: unknown;
   for (const engine of engines()) {
     try {
@@ -75,7 +105,10 @@ async function synthesise(text: string): Promise<Clip> {
           ? await speechEndpoint(text)
           : await realtimeSpeak({ apiKey: key(), model: REALTIME_MODEL, voice: TTS_VOICE, instructions: TTS_INSTRUCTIONS, text });
       const { left, right } = shape(samples, sampleRate);
-      return { wav: encodeWav(left, right, sampleRate), durationMs: Math.round((left.length / sampleRate) * 1000) };
+      return {
+        clip: { wav: encodeWav(left, right, sampleRate), durationMs: Math.round((left.length / sampleRate) * 1000) },
+        engine,
+      };
     } catch (e) {
       console.warn(`[suza/speak] ${engine} engine failed`, e);
       failure = e;
@@ -102,24 +135,35 @@ export async function POST(request: Request) {
   const text = body.text.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   if (!text) return json({ error: "Nothing to say." }, 400);
 
-  const id = `${version()}|${text}`;
+  const v = version();
+  const id = `${v}|${text}`;
   const cached = cache.get(id);
   if (cached) return audio(cached);
 
   let job = pending.get(id);
+  const started = !job;
   if (!job) {
-    if (!(await allowModelCall("speak"))) return json({ error: "Too many requests." }, 429);
-    job = synthesise(text);
+    job = (async (): Promise<Made> => {
+      const stored = await readStored(v, text);
+      if (stored) return { clip: stored, persist: false };
+      if (!(await allowModelCall("speak"))) throw new RateLimited();
+      const { clip, engine } = await synthesise(text);
+      // The version names the first engine, so a line the fallback engine made would sit under the wrong voice.
+      return { clip, persist: engine === engines()[0] };
+    })();
     pending.set(id, job);
     const forget = () => void pending.delete(id);
     job.then(forget, forget);
   }
   try {
-    const clip = await job;
-    cache.set(id, clip);
+    const made = await job;
+    cache.set(id, made.clip);
     if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
-    return audio(clip);
-  } catch {
+    // Written after the answer has gone out, so the first listener never waits for the store.
+    if (started && made.persist && r2Configured() && worthKeeping(text)) after(() => saveStored(v, text, made.clip));
+    return audio(made.clip);
+  } catch (e) {
+    if (e instanceof RateLimited) return json({ error: "Too many requests." }, 429);
     return json({ error: "Voice synthesis failed." }, 502);
   }
 }

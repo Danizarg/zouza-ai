@@ -23,7 +23,7 @@ export function createR2Client(config: R2Config) {
   async function call(
     method: "GET" | "PUT" | "DELETE" | "HEAD",
     key: string | null,
-    options: { query?: Record<string, string>; body?: Uint8Array; headers?: Record<string, string> } = {},
+    options: { query?: Record<string, string>; body?: Uint8Array; headers?: Record<string, string>; timeoutMs?: number } = {},
   ): Promise<Response> {
     const path = `/${config.bucket}${key ? `/${encodeKey(key)}` : ""}`;
     const headers = signRequest({
@@ -48,18 +48,32 @@ export function createR2Client(config: R2Config) {
       method,
       headers,
       body: options.body as BodyInit | undefined,
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 20_000),
     });
+  }
+
+  /** Stores one object for a year of caching: its key is unique and never reused. */
+  async function put(key: string, body: Uint8Array, contentType: string): Promise<void> {
+    const res = await call("PUT", key, {
+      body,
+      headers: { "content-type": contentType, "cache-control": "public, max-age=31536000, immutable" },
+    });
+    if (!res.ok) throw new Error(`R2 put ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
   }
 
   return {
     /** Stores one photo for a year of caching: its key is unique and never reused. */
-    async putPhoto(key: string, body: Uint8Array, contentType: string): Promise<void> {
-      const res = await call("PUT", key, {
-        body,
-        headers: { "content-type": contentType, "cache-control": "public, max-age=31536000, immutable" },
-      });
-      if (!res.ok) throw new Error(`R2 put ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    putPhoto: put,
+
+    /** Stores one of Suza's spoken lines (a WAV), under a key made from the line and her voice. */
+    putClip: (key: string, body: Uint8Array) => put(key, body, "audio/wav"),
+
+    /** One stored object, or null when there is none. Waits a few seconds at most: it sits in front of a slower job. */
+    async getObject(key: string, timeoutMs = 4_000): Promise<Uint8Array | null> {
+      const res = await call("GET", key, { timeoutMs });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`R2 get ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
     },
 
     async deletePhoto(key: string): Promise<void> {
