@@ -1,9 +1,10 @@
 import "server-only";
 
 import { createR2Client } from "@/lib/r2-client";
+import { clipKey } from "@/lib/suza/clip-cache";
 
 /**
- * Cloudflare R2, where listing photos live. SERVER ONLY: the keys are Vercel
+ * Cloudflare R2, where listing photos and Suza's spoken lines live. SERVER ONLY: the keys are Vercel
  * environment variables and never reach a browser or the mobile app.
  *
  *   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
@@ -30,6 +31,11 @@ export const putPhoto = (key: string, body: Uint8Array, contentType: string) => 
 export const deletePhoto = (key: string) => client().deletePhoto(key);
 export const listPhotos = (prefix: string) => client().listPhotos(prefix);
 export const checkBucket = () => client().check();
+
+/** Suza's spoken lines (app/api/suza/speak), kept under voice/. Not photos, though they share the bucket. */
+export const getClip = (key: string) => client().getObject(key);
+export const putClip = (key: string, body: Uint8Array) => client().putClip(key, body);
+export const voiceClipKey = (version: string, text: string) => clipKey(config().secretAccessKey, version, text);
 
 /** Where a photo is shown from. Stored in the database, so it never changes with the storage behind it. */
 export const PHOTO_ORIGIN = (process.env.ZOUZA_PHOTO_ORIGIN || "https://www.zouza.ai").replace(/\/$/, "");

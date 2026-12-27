@@ -33,7 +33,11 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "PUT") { store.set(key, { body, type: req.headers["content-type"], cache: req.headers["cache-control"] }); res.writeHead(200).end(); }
   else if (req.method === "HEAD") res.writeHead(url.pathname === "/bkt" ? 200 : 404).end();
   else if (req.method === "DELETE") { store.delete(key); res.writeHead(204).end(); }
-  else if (req.method === "GET") {
+  else if (req.method === "GET" && key) {
+    const held = store.get(key);
+    if (held) res.writeHead(200, { "content-type": held.type }).end(held.body);
+    else res.writeHead(404).end("<Error><Code>NoSuchKey</Code></Error>");
+  } else if (req.method === "GET") {
     const prefix = url.searchParams.get("prefix") ?? "";
     const all = [...store.keys()].filter((k) => k.startsWith(prefix)).sort();
     const start = Number(url.searchParams.get("continuation-token") ?? 0);
@@ -63,7 +67,14 @@ check("delete removes one key", !store.has("u1/l1/00-aa.jpg") && store.size === 
 for (const k of await r2.listPhotos("u1/")) await r2.deletePhoto(k);
 check("deleting a whole user leaves other users alone", store.size === 1 && store.has("u2/l9/00-ff.jpg"));
 check("a key with spaces and symbols signs and stores", await r2.putPhoto("u3/l 1/a+b(1).jpg", new Uint8Array([9]), "image/jpeg").then(() => store.has("u3/l 1/a+b(1).jpg")));
-check("every request but the deliberate wrong-secret one carried a valid signature", bad.length === 1 && bad[0].startsWith("GET /bkt?"));
-if (bad.length !== 1) console.log("  rejected:", bad);
+const line = new Uint8Array([82, 73, 70, 70, 7, 8, 9]);
+check("a line nobody has stored reads back as null", (await r2.getObject("voice/v1/none.wav")) === null);
+await r2.putClip("voice/v1/abc.wav", line);
+check("a stored line is saved as audio/wav with a year-long cache header", store.get("voice/v1/abc.wav").type === "audio/wav" && /max-age=31536000/.test(store.get("voice/v1/abc.wav").cache));
+check("a stored line reads back byte for byte", JSON.stringify([...(await r2.getObject("voice/v1/abc.wav"))]) === JSON.stringify([...line]));
+const brokenGet = await createR2Client({ accountId: "acct", bucket: "bkt", endpoint, ...KEY, secretAccessKey: "wrong" }).getObject("voice/v1/abc.wav").then(() => "read", (e) => String(e.message));
+check("a read with a wrong secret fails with the status, not as null", /R2 get 403/.test(brokenGet));
+check("every request but the two deliberate wrong-secret ones carried a valid signature", bad.length === 2 && bad[0].startsWith("GET /bkt?") && bad[1].startsWith("GET /bkt/voice"));
+if (bad.length !== 2) console.log("  rejected:", bad);
 server.close();
 process.exit(failed ? 1 : 0);
