@@ -65,7 +65,7 @@ export function createR2Client(config: R2Config) {
     /** Stores one photo for a year of caching: its key is unique and never reused. */
     putPhoto: put,
 
-    /** Stores one of Suza's spoken lines (a WAV), under a key made from the line and her voice. */
+    /** Stores one of Zouza's spoken lines (a WAV), under a key made from the line and her voice. */
     putClip: (key: string, body: Uint8Array) => put(key, body, "audio/wav"),
 
     /** One stored object, or null when there is none. Waits a few seconds at most: it sits in front of a slower job. */

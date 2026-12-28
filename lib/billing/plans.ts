@@ -49,7 +49,7 @@ export const PAID_PLANS: PaidPlan[] = [
     listings: 5,
     photos: 20,
     tagline: "For owners with a few properties.",
-    features: ["5 live listings", "20 photos per home", "Everything in Free"],
+    features: ["5 live listings", "20 photos per home", "AI virtual staging and redesign", "Everything in Free"],
     highlighted: true,
   },
   {
@@ -62,7 +62,7 @@ export const PAID_PLANS: PaidPlan[] = [
     listings: 50,
     photos: 40,
     tagline: "For agencies and larger portfolios.",
-    features: ["50 live listings", "40 photos per home", "Everything in Free"],
+    features: ["50 live listings", "40 photos per home", "AI virtual staging and redesign", "Everything in Free"],
   },
 ];
 

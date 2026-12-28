@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const BARS = [0, 1, 2, 3, 4];
 
-/** Small animated waveform shown while Suzi is listening for voice input. */
+/** Small animated waveform shown while Zouza is listening for voice input. */
 export function VoiceWaveform({ active, className }: { active: boolean; className?: string }) {
   const reducedMotion = useReducedMotion();
   return (

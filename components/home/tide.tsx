@@ -40,7 +40,7 @@ function Wave({ d, layer, top, vars }: { d: string; layer: string; top: string; 
  */
 export function Tide() {
   return (
-    <div className={cn(styles.tide, "pointer-events-none absolute inset-x-0 bottom-0 h-[34svh]")} aria-hidden>
+    <div className={cn(styles.tide, "pointer-events-none absolute inset-x-0 bottom-0 h-[34svh]")} dir="ltr" aria-hidden>
       {/* water body — the landing's one brand-900 band */}
       <div className="absolute inset-x-0 bottom-0 h-[23svh] bg-brand-900">
         <div className={cn(styles.ripple, "absolute inset-x-0")} style={{ top: "42%", height: "2px" }}>

@@ -10,7 +10,7 @@ import type {
   TranslationLanguage,
 } from "@/lib/types";
 import { PROPERTY_TYPES, TRANSLATION_LANGUAGES } from "@/lib/types";
-import { formatPrice, totalMoveIn } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 
 /**
  * Deterministic AI layer — CLIENT-SAFE.
@@ -167,12 +167,12 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
   if (/(dog|cat|pet|animal)/.test(q)) {
     return listing.pets_allowed
       ? "Good news — pets are allowed here. Just mention your pet when you contact the owner."
-      : "Pets are not accepted by default for this property, but you can ask the owner about your specific situation.";
+      : "The listing doesn't say pets are allowed. Please ask the owner about yours.";
   }
   if (/(community fee|hoa|service charge)/.test(q)) {
     return listing.community_fees_monthly
       ? `Yes. The current listed community fee is ${formatPrice(listing.community_fees_monthly)}/month. I can also show what's included and help you compare total monthly costs.`
-      : "This property doesn't have community fees — it's a standalone home with no shared building costs.";
+      : "The listing doesn't mention community fees. Please ask the owner whether there are any.";
   }
   if (/(tax|ibi|notary)/.test(q)) {
     return listing.taxes_note
@@ -181,18 +181,26 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
   }
   if (/(includ|price|cost|fee|total|how much|utilities|deposit)/.test(q)) {
     if (rentMode) {
-      const total = totalMoveIn(listing);
-      return `The monthly rent is ${formatPrice(listing.price_monthly ?? 0)}${listing.utilities_monthly ? `, plus roughly ${formatPrice(listing.utilities_monthly)} in utilities` : ""}. The deposit is ${formatPrice(listing.deposit ?? 0)}, and Zouza charges you nothing, so there is no commission on your rent. Total due at move-in: ${formatPrice(total)} — no hidden costs.`;
+      const facts = [
+        `The monthly rent is ${formatPrice(listing.price_monthly ?? 0)}${listing.utilities_monthly ? `, plus roughly ${formatPrice(listing.utilities_monthly)} in utilities` : ""}.`,
+        listing.deposit != null ? `The deposit is ${formatPrice(listing.deposit)}.` : "The deposit isn't stated in the listing.",
+        "Zouza charges you nothing.",
+        // Only a total the owner has confirmed is called a total.
+        listing.rental_conditions_declared && listing.total_move_in_cost
+          ? `Total due at move-in: ${formatPrice(listing.total_move_in_cost)}. The page lists every item.`
+          : "The owner hasn't confirmed everything due at move-in, so please ask before you agree to anything.",
+      ];
+      return facts.join(" ");
     }
-    return `The asking price is ${formatPrice(listing.price_sale ?? 0)}, direct from the owner with no agency commission on top. Purchase taxes and notary fees depend on the region and your situation.`;
+    return `The asking price is ${formatPrice(listing.price_sale ?? 0)}. Zouza adds no fee. Purchase taxes and notary fees depend on the region and your situation.`;
   }
   if (/(book|schedule).*(viewing|visit|tour)/.test(q) || /(visit|viewing|see it|tour|appointment|when can i)/.test(q)) {
     return "Yes — I can help request a viewing. Use the “Request viewing” button and tell me a time that suits you; I'll pass your preferred time to the owner, who confirms what's available.";
   }
   if (/(garage|park)/.test(q)) {
     return listing.garage
-      ? "Yes — the property includes a garage / secure parking space."
-      : "No private garage is listed — ask the owner about parking.";
+      ? "Yes, the listing includes a garage or parking space."
+      : "No garage is listed. Please ask the owner about parking.";
   }
   if (/(remote|work|office|wifi|internet|fibre|fiber)/.test(q)) {
     return `${listing.bedrooms > 1 ? "With more than one bedroom, a spare room could work as a home office. " : ""}Internet speed isn't part of this listing's data, so I can't confirm the connection — I can ask the owner for you if you'd like.`;
@@ -201,19 +209,17 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
     if (listing.distance_to_beach_min) {
       return `The property is approximately ${listing.distance_to_beach_min} minutes ${listing.distance_to_beach_min <= 12 ? "walking" : "driving"} distance from the beach, based on the location data provided by the owner.`;
     }
-    return listing.sea_view
-      ? `The home has open sea views, and the beach is a short walk or drive from ${listing.address_area}.`
-      : `The nearest beaches are a short drive from ${listing.address_area} — ${listing.city} has good coastal access.`;
+    return `${listing.sea_view ? "The home has a sea view, but the" : "The"} distance to the beach isn't stated in the listing. The map on this page shows the area.`;
   }
   if (/(furnish|furniture)/.test(q)) {
     return listing.furnished
-      ? "The property comes fully furnished — you can move in with just your suitcases."
-      : "The property is offered unfurnished, so you can furnish it to your own taste.";
+      ? "Yes, it is listed as furnished. Ask the owner what exactly is included."
+      : "It isn't listed as furnished.";
   }
   if (/(pool)/.test(q)) {
     return listing.pool
-      ? "Yes, there is a pool — one of the highlights of this property."
-      : "There is no private pool at this property.";
+      ? "Yes, there is a pool. The listing says who can use it, if the owner has stated that."
+      : "No pool is listed. Please ask the owner if this matters to you.";
   }
   if (/(verif|scam|real|trust|fake)/.test(q)) {
     return `${listing.verified_owner ? "The owner's identity has been verified by Zouza" : "Zouza has not verified this owner"}${listing.verified_property ? ", and the property itself has passed our verification checks" : ""}${listing.last_verified_at ? ` (last checked ${listing.last_verified_at.slice(0, 10)})` : ""}. You can also report anything that looks off.`;
@@ -221,7 +227,7 @@ export function answerAgentQuestion(listing: Listing, question: string): string 
   if (/(rule|smok|party|guest)/.test(q)) {
     return listing.owner_rules
       ? `The owner's house rules: ${listing.owner_rules}`
-      : "The owner has not set special house rules — standard respectful use applies.";
+      : "The listing doesn't give any house rules. Please ask the owner.";
   }
   return `I can answer anything about this ${listing.property_type} in ${listing.city} — availability, pricing and total move-in cost, pets, parking, viewings, the neighbourhood or house rules. What would you like to know?`;
 }
@@ -439,51 +445,36 @@ export function rankListings(criteria: SearchCriteria, listings: Listing[]): Sea
 
   const scored = candidates.map((listing) => {
     let score = 0;
-    const proseReasons: string[] = [];
     const reasons: SearchMatchReason[] = [];
     const price = listing.mode === "rent" ? (listing.price_monthly ?? 0) : (listing.price_sale ?? 0);
 
     if (wantedCity && listing.city === wantedCity) {
       score += 4;
-      proseReasons.push(`it's located in ${listing.city}`);
-      reasons.push({ label: "Location", detail: `${listing.city} — matches what you asked for` });
+      reasons.push({ label: "search.reason.location", text: listing.city });
     }
     if (wantBedrooms && listing.bedrooms >= wantBedrooms) {
       score += 3;
-      proseReasons.push(`it has ${listing.bedrooms} bedrooms`);
-      reasons.push({ label: "Lifestyle fit", detail: `${listing.bedrooms} bedrooms — meets your ${wantBedrooms}+ requirement` });
+      reasons.push({ label: "search.reason.lifestyle", key: listing.bedrooms === 1 ? "detail.bedrooms.one" : "detail.bedrooms.other", n: listing.bedrooms });
     }
     if (wantedType && listing.property_type === wantedType) {
       score += 3;
-      proseReasons.push(`it's a ${wantedType}`);
-      reasons.push({
-        label: "Property type",
-        detail: `${TYPE_LABEL[wantedType] ?? wantedType} — the type you asked for`,
-      });
+      reasons.push({ label: "search.reason.type", key: `filters.type.${wantedType}` });
     }
     if (wantsBeach && (listing.sea_view || (listing.distance_to_beach_min ?? 999) <= 15)) {
       score += 2;
-      const detail = listing.sea_view
-        ? "Sea views from the property"
-        : `${listing.distance_to_beach_min} min from the beach`;
-      proseReasons.push(listing.sea_view ? "it has sea views" : `it's ${listing.distance_to_beach_min} min from the beach`);
-      reasons.push({ label: "Beach distance", detail });
+      const minutes = listing.distance_to_beach_min ?? 0;
+      reasons.push(listing.sea_view ? { label: "search.reason.beach", key: "filters.seaView" } : { label: "search.reason.beach", key: minutes <= 12 ? "detail.beachWalk" : "detail.beachDrive", n: minutes });
     }
     if (wantsBuy && listing.mode === "buy") score += 2;
     if (wantsRent && listing.mode === "rent") score += 2;
     if (budget && price > 0) {
       const ratio = price / budget;
-      if (ratio <= 1.05) {
-        score += 2;
-        proseReasons.push(`it's within your ${formatPrice(budget)} budget`);
-        reasons.push({ label: "Budget fit", detail: `${formatPrice(price)} — within your ${formatPrice(budget)} budget` });
-      } else if (ratio <= 1.3) {
-        score += 1;
-        proseReasons.push("it's close to your budget");
-        reasons.push({ label: "Budget fit", detail: `${formatPrice(price)} — slightly above your ${formatPrice(budget)} budget` });
+      if (ratio <= 1.3) {
+        score += ratio <= 1.05 ? 2 : 1;
+        reasons.push({ label: "search.reason.budget", price, budget });
       }
     }
-    return { listing, score, proseReasons, reasons };
+    return { listing, score, reasons };
   });
 
   return scored
@@ -492,7 +483,6 @@ export function rankListings(criteria: SearchCriteria, listings: Listing[]): Sea
     .slice(0, 6)
     .map((s) => ({
       listing: s.listing,
-      match_reason: s.proseReasons.length > 0 ? `Matches because ${s.proseReasons.join(", and ")}.` : "A strong general match for your search.",
       match_percent: Math.max(55, Math.min(100, Math.round((s.score / Math.max(maxPossibleScore, 1)) * 100))),
       reasons: s.reasons,
     }));

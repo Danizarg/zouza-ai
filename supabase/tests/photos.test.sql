@@ -24,14 +24,14 @@ do $$ declare a uuid := tests.new_user('c@test.zouza'); lid uuid; begin
   perform tests.expect_count(format($q$select 1 from public.listing_images where listing_id = %L$q$, lid), 1);
 end $$;
 
--- sixteenth_photo_rejected
+-- twenty_first_photo_rejected
 select tests.as_admin();
 do $$ declare a uuid := tests.new_user('d@test.zouza'); lid uuid; begin
   lid := tests.new_listing(a);
   perform tests.as_user(a);
   insert into public.listing_images (listing_id, url, sort_order)
-    select lid, 'https://x/' || i || '.jpg', i from generate_series(0, 14) i;
-  perform tests.expect_error(format($q$insert into public.listing_images (listing_id, url, sort_order) values (%L, 'https://x/15.jpg', 15)$q$, lid), '23514');
+    select lid, 'https://x/' || i || '.jpg', i from generate_series(0, 19) i;
+  perform tests.expect_error(format($q$insert into public.listing_images (listing_id, url, sort_order) values (%L, 'https://x/20.jpg', 20)$q$, lid), '23514');
 end $$;
 
 -- upload_outside_own_folder_rejected / upload_inside_own_folder_allowed / bucket_rules

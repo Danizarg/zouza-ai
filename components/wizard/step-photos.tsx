@@ -1,29 +1,60 @@
 "use client";
 
+import { getMyEntitlements } from "@/app/actions";
+import { FloorPlanField, type FloorPlanValue } from "@/components/floor-plan/field";
+import { PhotoGrid } from "@/components/listing-editor/photo-grid";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
+import { sortPhotos } from "@/lib/photo-sort";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { Camera, Upload, X } from "lucide-react";
-import Image from "next/image";
-import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Camera, Upload } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+
+/** Free plan default until the signed-in plan is known (the database enforces the real limit). */
+const DEFAULT_MAX = 20;
 
 export interface WizardPhoto {
   file: File;
   previewUrl: string;
+  /** Zouza's room label, for ordering the gallery only (never a property fact). */
+  category?: string | null;
+  /** The owner's (or Zouza's suggested) cover. */
+  cover?: boolean;
 }
 
 export function StepPhotos({
   photos,
   onChange,
+  floorPlan,
+  onFloorPlan,
   onBack,
   onContinue,
 }: {
   photos: WizardPhoto[];
   onChange: (photos: WizardPhoto[]) => void;
+  floorPlan: FloorPlanValue;
+  onFloorPlan: (v: FloorPlanValue) => void;
   onBack: () => void;
   onContinue: () => void;
 }) {
+  const t = useT();
   const [dragging, setDragging] = useState(false);
+  const [maxPhotos, setMaxPhotos] = useState(DEFAULT_MAX);
+  const [sorting, setSorting] = useState(false);
+  const [limitHit, setLimitHit] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getMyEntitlements()
+      .then((e) => live && setMaxPhotos(e.photos))
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** The list the last sort started from: a sort that finishes late must not undo the owner's changes. */
+  const sortBase = useRef<WizardPhoto[] | null>(null);
   const headingId = useId();
   const hintId = useId();
 
@@ -33,14 +64,30 @@ export function StepPhotos({
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
-    const next = Array.from(fileList)
-      .filter((f) => f.type.startsWith("image/"))
-      .map((file) => ({ file, previewUrl: URL.createObjectURL(file) }));
-    onChange([...photos, ...next]);
+    const room = Math.max(0, maxPhotos - photos.length);
+    const picked = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    setLimitHit(picked.length > room);
+    const next: WizardPhoto[] = picked.slice(0, room).map((file) => ({ file, previewUrl: URL.createObjectURL(file) }));
+    if (next.length === 0) return;
+    const all: WizardPhoto[] = [...photos, ...next];
+    onChange(all);
+    // Zouza labels the new photos by room and puts the gallery in order; the owner can change it.
+    setSorting(true);
+    sortBase.current = all;
+    sortPhotos<WizardPhoto>(all, (p) => p.file)
+      .then((sorted) => {
+        if (sortBase.current === all) onChange(sorted);
+      })
+      .finally(() => setSorting(false));
   }
 
   function removeAt(index: number) {
-    onChange(photos.filter((_, i) => i !== index));
+    const next = photos.filter((_, i) => i !== index);
+    // Keep a cover: if the cover went, the first photo takes over.
+    if (photos[index]?.cover && next.length > 0) next[0] = { ...next[0], cover: true };
+    setLimitHit(false);
+    sortBase.current = null;
+    onChange(next);
   }
 
   /* A click on the zone's own surface opens the picker. The "Choose photos"
@@ -64,13 +111,10 @@ export function StepPhotos({
   return (
     <div>
       <h1 id={headingId} className="text-2xl font-semibold text-ink sm:text-3xl">
-        Upload photos
+        {t("wizard.uploadTitle")}
       </h1>
       <p className="mt-2 text-muted">
-        Add the photos you have.{" "}
-        {isSupabaseConfigured()
-          ? "They're saved with your listing."
-          : "Demo mode: they stay in this tab."}
+        {t(isSupabaseConfigured() ? "wizard.uploadSaved" : "wizard.uploadDemo")}
       </p>
 
       <div
@@ -97,12 +141,12 @@ export function StepPhotos({
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-card">
           <Camera className="h-5 w-5 text-ink-2" aria-hidden />
         </span>
-        <p className="font-medium text-ink">Drag photos here</p>
-        <Button variant="outline" onClick={openPicker}>
-          Choose photos
+        <p className="font-medium text-ink">{t("wizard.dragHere")}</p>
+        <Button variant="outline" onClick={openPicker} disabled={photos.length >= maxPhotos}>
+          {t("wizard.choosePhotos")}
         </Button>
         <p id={hintId} className="text-xs text-muted">
-          JPG or PNG
+          {t("wizard.fileTypes")}
         </p>
         {/* Visually hidden, not display:none: it stays in the accessibility
             tree and can take focus, while the button and the zone are the
@@ -123,36 +167,34 @@ export function StepPhotos({
         />
       </div>
 
+      <p className="mt-3 text-sm text-muted" aria-live="polite">
+        {t("photos.limit", { count: photos.length, max: maxPhotos })}
+        {limitHit ? ` · ${t("photos.limitReached", { max: maxPhotos })}` : ""}
+      </p>
+
       {photos.length > 0 ? (
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4" aria-label="Added photos">
-          {photos.map((p, i) => (
-            <li key={p.previewUrl} className="relative aspect-square overflow-hidden rounded-xl bg-paper-2">
-              <Image src={p.previewUrl} alt={`Photo ${i + 1}`} fill className="object-cover" unoptimized />
-              {/* 44px hit area (touch target) around a 28px visible control,
-                  always visible — no hover-only reveal, so touch and
-                  keyboard users can find it. */}
-              <button
-                type="button"
-                onClick={() => removeAt(i)}
-                aria-label={`Remove photo ${i + 1}`}
-                className="group/remove absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-center justify-center text-paper"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-900/70 transition-colors group-hover/remove:bg-brand-900 group-focus-visible/remove:bg-brand-900">
-                  <X className="h-3.5 w-3.5" aria-hidden />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4" aria-label={t("wizard.addedPhotos")}>
+          <p className="mb-3 text-xs text-muted" aria-live="polite">
+            {sorting ? t("photos.sorting") : photos.some((p) => p.category) ? `${t("photos.sorted")} ${t("photos.categoryNote")}` : t("photos.dragHint")}
+          </p>
+          <PhotoGrid photos={photos.map((p) => ({ ...p, url: p.previewUrl }))} onChange={(next) => {
+              sortBase.current = null;
+              onChange(next);
+            }} onRemove={removeAt} />
+        </div>
       ) : null}
+
+      <div className="mt-6">
+        <FloorPlanField value={floorPlan} onChange={onFloorPlan} />
+      </div>
 
       <div className="mt-8 flex items-center justify-between">
         <Button variant="ghost" onClick={onBack}>
-          Back
+          {t("common.back")}
         </Button>
         <Button disabled={photos.length === 0} onClick={onContinue}>
           <Upload className="h-4 w-4" aria-hidden />
-          Continue with {photos.length} photo{photos.length === 1 ? "" : "s"}
+          {t(photos.length === 1 ? "wizard.continueWith.one" : "wizard.continueWith.other", { n: photos.length })}
         </Button>
       </div>
     </div>

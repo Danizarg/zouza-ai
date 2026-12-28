@@ -5,9 +5,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "List with Suzi",
+  title: "List with Zouza",
   description:
-    "Add photos and answer a short chat. Suzi writes your listing and you review every word. Listing is free.",
+    "Add photos and answer a short chat. Zouza writes your listing and you review every word. Listing is free.",
 };
 
 export default async function ListWithAiPage() {

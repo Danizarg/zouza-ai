@@ -1,8 +1,11 @@
-// What to email, and to whom, when a row is added. No imports, so it can be run outside Deno.
+// What to email, and to whom, when a row is added. Only imports its own words, so it can be run
+// outside Deno.
 // The row is read back with the service key from the id alone: a caller can't choose the words
 // or the address.
 
-export type Mail = { to: string; subject: string; text: string; replyTo?: string };
+import { fill, layout, WORDS } from "./words.ts";
+
+export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; headers?: Record<string, string> };
 
 // The Supabase client, typed loosely so this file needs no imports.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,6 +32,11 @@ const ADMIN_PER_HOUR = 20;
 const oneLine = (s: unknown, max = 120) => String(s ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
 const skipped = (why: string): Outcome => ({ sent: false, why });
 
+/** Lets mail apps offer "unsubscribe" instead of "report spam". */
+const unsubscribe = (siteUrl: string, adminEmail: string) => ({
+  "List-Unsubscribe": `<${siteUrl}/dashboard#emails>, <mailto:${adminEmail}?subject=unsubscribe>`,
+});
+
 async function one(db: Db, table: string, columns: string, id: string) {
   const { data, error } = await db.from(table).select(columns).eq("id", id).maybeSingle();
   if (error) throw error;
@@ -39,6 +47,12 @@ async function blocked(db: Db, a: string, b: string) {
   const { data, error } = await db.rpc("is_blocked_between", { a, b });
   if (error) throw error;
   return data === true;
+}
+
+/** The person's language and whether they want alerts. No row, or no table yet: English, alerts on. */
+async function preferences(db: Db, userId: string): Promise<{ locale: string; alerts: boolean }> {
+  const { data } = await db.from("email_preferences").select("locale, alerts").eq("user_id", userId).maybeSingle();
+  return { locale: data && WORDS[data.locale] ? data.locale : "en", alerts: data?.alerts !== false };
 }
 
 export async function notify(table: string, id: string, deps: Deps): Promise<Outcome> {
@@ -74,14 +88,18 @@ export async function notify(table: string, id: string, deps: Deps): Promise<Out
       .lt("created_at", row.created_at);
     if (error) throw error;
     if ((count ?? 0) > 0) return skipped("already_told");
+    const wants = await preferences(db, recipient);
+    if (!wants.alerts) return skipped("alerts_off");
     const to = await deps.emailOf(recipient);
     if (!to) return skipped("no_address");
     const listing = await one(db, "listings", "title", c.listing_id);
-    const title = oneLine(listing?.title) || "a home";
+    const words = WORDS[wants.locale];
+    const title = oneLine(listing?.title) || words.home;
     await deps.send({
       to,
-      subject: `New message on Zouza about ${title}`,
-      text: `You have a new message about "${title}".\n\nRead and reply in the Zouza app, or here:\n${siteUrl}/dashboard/messages/${c.id}\n`,
+      subject: fill(words.messageSubject, { title }),
+      ...layout(words, wants.locale, [fill(words.messageBody, { title })], words.messageButton, `${siteUrl}/dashboard/messages/${c.id}`, `${siteUrl}/dashboard#emails`),
+      headers: unsubscribe(siteUrl, adminEmail),
     });
     return { sent: true };
   }
@@ -99,15 +117,24 @@ export async function notify(table: string, id: string, deps: Deps): Promise<Out
       .lt("created_at", row.created_at);
     if (error) throw error;
     if ((count ?? 0) >= 2) return skipped("too_many");
+    const wants = await preferences(db, listing.owner_id);
+    if (!wants.alerts) return skipped("alerts_off");
     const to = await deps.emailOf(listing.owner_id);
     if (!to) return skipped("no_address");
-    const title = oneLine(listing.title) || "your home";
-    const what = row.kind === "stay" ? "stay" : row.kind === "move_in" ? "move-in" : "viewing";
-    const when = row.end_date ? `${row.preferred_date} to ${row.end_date}` : row.preferred_date;
+    const words = WORDS[wants.locale];
+    const title = oneLine(listing.title) || words.home;
+    const kind = row.kind === "stay" || row.kind === "move_in" ? row.kind : "viewing";
+    const when = row.end_date ? `${row.preferred_date} – ${row.end_date}` : row.preferred_date;
+    const lines = [
+      fill(words.requestBody[kind as "viewing"], { title, name: oneLine(row.requester_name) || words.someone }),
+      fill(words.date, { date: when ?? words.noDate }),
+      ...(row.guests ? [fill(words.guests, { guests: String(row.guests) })] : []),
+    ];
     await deps.send({
       to,
-      subject: `New ${what} request on Zouza for ${title}`,
-      text: `${oneLine(row.requester_name) || "Someone"} asked for a ${what} of "${title}".\nDate: ${when ?? "not given"}\n${row.guests ? `Guests: ${row.guests}\n` : ""}\nConfirm or decline in the Zouza app, or here:\n${siteUrl}/dashboard\n`,
+      subject: fill(words.requestSubject[kind as "viewing"], { title }),
+      ...layout(words, wants.locale, lines, words.requestButton, `${siteUrl}/dashboard`, `${siteUrl}/dashboard#emails`),
+      headers: unsubscribe(siteUrl, adminEmail),
     });
     return { sent: true };
   }

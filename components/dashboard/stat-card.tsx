@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 
@@ -8,7 +9,7 @@ export function StatCard({
   tone = "neutral",
 }: {
   icon: LucideIcon;
-  label: string;
+  label: ReactNode;
   value: string | number;
   tone?: "neutral" | "brand";
 }) {

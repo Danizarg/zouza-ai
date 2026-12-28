@@ -1,7 +1,19 @@
+import { Price, T } from "@/components/t";
 import { Button } from "@/components/ui/button";
 import { PAID_PLANS } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 import { CheckCircle2 } from "lucide-react";
+
+/** A plan's promise (lib/billing/plans.ts) in the reader's language. */
+function Feature({ text }: { text: string }) {
+  const listings = /^(\d+) live listings$/.exec(text);
+  if (listings) return <T k="pricing.liveListings" params={{ n: listings[1] }} />;
+  const photos = /^(\d+) photos per home$/.exec(text);
+  if (photos) return <T k="pricing.photosPerHome" params={{ n: photos[1] }} />;
+  if (text === "AI virtual staging and redesign") return <T k="pricing.staging" />;
+  if (text === "Everything in Free") return <T k="pricing.everythingFree" />;
+  return <>{text}</>;
+}
 
 /** The paid plans on /pricing. Each button is a plain form post: the server sends the person on to Stripe. */
 export function PlansSection({ problem }: { problem: boolean }) {
@@ -9,16 +21,14 @@ export function PlansSection({ problem }: { problem: boolean }) {
     <section id="plans" className="border-t border-border py-16 md:py-20">
       <div className="container-page">
         <div className="max-w-2xl">
-          <p className="eyebrow">More homes to list</p>
-          <h2 className="mt-3 text-3xl font-semibold text-ink">Plans for owners and agencies</h2>
+          <p className="eyebrow"><T k="pricing.moreHomes" /></p>
+          <h2 className="mt-3 text-3xl font-semibold text-ink"><T k="pricing.plansTitle" /></h2>
           <p className="mt-3 text-muted">
-            Your first live listing is free. Paid plans are monthly and you can cancel at any time.
-            Prices are before VAT, which is added at checkout where it applies.
+            <T k="pricing.plansIntro" />
           </p>
           {problem ? (
             <p role="alert" className="mt-4 text-sm text-danger">
-              We couldn&rsquo;t open the payment page. You haven&rsquo;t been charged. Please try
-              again, or write to info@zouza.ai.
+              <T k="pricing.paymentProblem" />
             </p>
           ) : null}
         </div>
@@ -34,22 +44,22 @@ export function PlansSection({ problem }: { problem: boolean }) {
             >
               <p className="eyebrow">{plan.name}</p>
               <p className="mt-4 flex items-baseline gap-1.5">
-                <span className="font-display text-4xl font-semibold text-ink">{plan.price}</span>
-                <span className="text-sm text-muted">/ month + VAT</span>
+                <span className="font-display text-4xl font-semibold text-ink"><Price amount={plan.amount / 100} digits={2} /></span>
+                <span className="text-sm text-muted"><T k="pricing.perMonthVat" /></span>
               </p>
-              <p className="mt-2 text-sm text-muted">{plan.tagline}</p>
+              <p className="mt-2 text-sm text-muted"><T k={`pricing.tagline.${plan.id}`} /></p>
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-ink-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
-                    {item}
+                    <Feature text={item} />
                   </li>
                 ))}
               </ul>
               <form method="post" action="/api/billing/checkout" className="mt-8">
                 <input type="hidden" name="plan" value={plan.id} />
                 <Button type="submit" variant={plan.highlighted ? "primary" : "outline"} className="w-full">
-                  Choose {plan.name}
+                  <T k="pricing.choose" params={{ plan: plan.name }} />
                 </Button>
               </form>
             </div>
@@ -57,11 +67,16 @@ export function PlansSection({ problem }: { problem: boolean }) {
         </div>
 
         <p className="mt-6 text-sm text-muted">
-          Need more than 50 listings? Write to{" "}
-          <a className="underline" href="mailto:info@zouza.ai">
-            info@zouza.ai
-          </a>
-          . Payments are handled by Stripe; Zouza never sees your card number.
+          <T
+            k="pricing.moreThan"
+            parts={{
+              email: (
+                <a className="underline" href="mailto:info@zouza.ai">
+                  info@zouza.ai
+                </a>
+              ),
+            }}
+          />
         </p>
       </div>
     </section>

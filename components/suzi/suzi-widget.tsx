@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef } from "react";
 
 /**
- * Lazy-loads the global Suzi assistant on the client only, so
+ * Lazy-loads the global Zouza assistant on the client only, so
  * framer-motion, the assistant brain and the mock inventory stay out of
  * every route's first-load JavaScript. `ssr: false` is only allowed inside
  * a Client Component, which is why this wrapper exists; the avatar is
@@ -17,7 +17,7 @@ const SuziAvatarAssistant = dynamic(
 );
 
 export function SuziWidget() {
-  // The header's "Talk to Suzi" fires SUZI_OPEN_EVENT. If it fires before
+  // The header's "Talk to Zouza" fires SUZI_OPEN_EVENT. If it fires before
   // the chunk has mounted nobody is listening yet, so remember the request
   // and re-dispatch it once the assistant reports that it is ready.
   const ready = useRef(false);

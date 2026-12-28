@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Label, Select, Textarea } from "@/components/ui/field";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -9,19 +10,19 @@ import { useId, useState } from "react";
 
 /** The reasons the `reports` table accepts (migration 0007). */
 const REASONS = [
-  ["scam", "Scam or fraud"],
-  ["offensive", "Offensive or abusive"],
-  ["inappropriate_photos", "Inappropriate photos"],
-  ["wrong_info", "Wrong information"],
-  ["spam", "Spam"],
-  ["other", "Something else"],
+  ["scam", "safety.scam"],
+  ["offensive", "safety.offensive"],
+  ["inappropriate_photos", "safety.photos"],
+  ["wrong_info", "safety.wrong"],
+  ["spam", "safety.spam"],
+  ["other", "safety.other"],
 ] as const;
 
 export function ReportButton({
   targetType,
   targetId,
   reporterId,
-  label = "Report",
+  label,
 }: {
   targetType: "listing" | "user" | "message" | "review";
   targetId: string;
@@ -29,6 +30,8 @@ export function ReportButton({
   label?: string;
 }) {
   const id = useId();
+  const t = useT();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
@@ -48,7 +51,7 @@ export function ReportButton({
       details: String(data.get("details") ?? "").trim() || null,
     });
     if (insertError) {
-      setError(describeWriteError(insertError));
+      setError(describeWriteError(insertError, locale));
       setState("idle");
       return;
     }
@@ -58,7 +61,7 @@ export function ReportButton({
   if (state === "done") {
     return (
       <p role="status" className="text-xs text-muted">
-        Reported. We review reports within 24 hours.
+        {t("safety.reported")}
       </p>
     );
   }
@@ -72,26 +75,26 @@ export function ReportButton({
         className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"
       >
         <Flag className="h-3.5 w-3.5" aria-hidden />
-        {label}
+        {label ?? t("safety.report")}
       </button>
       {open ? (
         <form onSubmit={submit} className="space-y-3 rounded-xl border border-border bg-paper-2 p-4">
           <div>
-            <Label htmlFor={`${id}-reason`}>What is wrong?</Label>
+            <Label htmlFor={`${id}-reason`}>{t("safety.whatWrong")}</Label>
             <Select id={`${id}-reason`} name="reason" required defaultValue="">
               <option value="" disabled>
-                Choose a reason
+                {t("safety.chooseReason")}
               </option>
               {REASONS.map(([value, text]) => (
                 <option key={value} value={value}>
-                  {text}
+                  {t(text)}
                 </option>
               ))}
             </Select>
           </div>
           <div>
-            <Label htmlFor={`${id}-details`} hint="optional">
-              Details
+            <Label htmlFor={`${id}-details`} hint={t("contact.optional")}>
+              {t("safety.details")}
             </Label>
             <Textarea id={`${id}-details`} name="details" maxLength={2000} />
           </div>
@@ -101,7 +104,7 @@ export function ReportButton({
             </p>
           ) : null}
           <Button type="submit" variant="outline" disabled={state === "sending"}>
-            {state === "sending" ? "Sending…" : "Send report"}
+            {t(state === "sending" ? "contact.sending" : "safety.sendReport")}
           </Button>
         </form>
       ) : null}

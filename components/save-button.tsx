@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useClientSnapshot } from "@/lib/use-client-snapshot";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,7 @@ export function SaveButton({
   className?: string;
 }) {
   const [, setVersion] = useState(0);
+  const t = useT();
   const saved = useClientSnapshot(() => getSavedIds().includes(listingId), false);
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export function SaveButton({
         toggle();
       }}
       aria-pressed={saved}
-      aria-label={saved ? "Remove from saved homes" : "Save this home"}
+      aria-label={t(saved ? "listing.saveRemove" : "listing.save")}
       className={cn(
         "flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur transition-transform hover:scale-105 cursor-pointer",
         className,

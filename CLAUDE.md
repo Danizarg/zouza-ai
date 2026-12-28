@@ -23,9 +23,10 @@ older, chronological build journal (§1–§18) — still valuable for the
 **Zouza is an AI-first real estate platform, Spain-first.** The interface
 is a conversation, not a search form.
 
-**Suzi** is the AI persona and the product's centre of gravity —
-"Just tell Suzi what you need. She'll do the rest."
-Zouza is the platform; Suzi is who you talk to.
+**The assistant is called Zouza, like the platform** (owner decision 2026-12-28; before that she
+was "Suzi" on the website and "Suza" in the app). No user-facing text may use the old names.
+They remain on purpose in file names, component names, API paths (`/api/suzi/*`, `/api/suza/*`),
+stored roles and env variables: don't rename those. Older sections below still say Suzi.
 
 **The differentiator:** Zouza must not become another property portal
 with a chatbot bolted on. Suzi is intended to be the *intelligence layer*
@@ -34,8 +35,7 @@ helping people *understand and decide*, not just browse listings.
 
 **Brand rule (enforced throughout the codebase):** never label the AI
 "AI Assistant", "Bot", or "Chat" as its primary label. Always
-"Suzi" / "Talk to Suzi" / "Ask Suzi" / "List with Suzi".
-Tagline: *"Powered by AI. Guided by Suzi."*
+"Zouza" / "Talk to Zouza" / "Ask Zouza" / "List with Zouza".
 
 ### Hard business boundaries (do not violate in code or copy)
 
@@ -240,6 +240,10 @@ supabase/schema.sql       Full Postgres schema + RLS + storage bucket
 ```
 
 ### Design system
+
+**v3 (coral, orange, red) since 2026-12-28**, same token names as v2 below: brand-500 `#D73817`
+and darker carry white text; brand-400 is the coral accent and takes ink text; `accent` orange takes
+ink text; `danger` is a crimson and always comes with an icon or words.
 
 **v2 (violet) since 2026-10-16.** `app/globals.css` `@theme`, mirrored
 hex-for-hex in `design/tokens.json` for the mobile app. Brand scale
@@ -574,6 +578,26 @@ creator. What is still *unexercised* is the live write path (publish with
 photo upload) and the dashboard against real data, since neither has been
 run with a real session yet. Messaging has no compose/reply UI, and
 `/explore` is still mock.
+
+**Session of 2026-12-28** (listing details, maps, verification, languages):
+- **Listing details** (`lib/listing-details.ts`, identical copy in the app at `lib/listings/details.ts`;
+  editor value in `lib/listing-draft.ts`): other details, amenities with who may use them, rental
+  conditions and one move-in total, occupancy, rent-to-own (mode `rent` + `rent_to_own` JSON).
+  **Rule:** nothing guesses a fact. Missing, unclear or contradictory information becomes a question
+  the owner answers and confirms; the listing stays a draft until then (migration 0016).
+- **Photos:** 20 on the free plan; AI room labels only order the gallery; order and cover are saved
+  through `arrange_listing_images()`; AI-edited versions (`/api/photos/stage`, Pro and above) keep the
+  original and are always labelled.
+- **Floor plan** (`lib/floor-plan.ts`, `components/floor-plan/`): AI draft, corrected and approved by the
+  owner, then a three.js walk. Only approved models are shown.
+- **Maps** (`components/map/`, MapLibre + OpenFreeMap) and surroundings search (`lib/geo/`,
+  `/api/nearby`). Answers are stored in `area_places`; the public Photon server can't take live load.
+- **Verification** (migration 0019, `docs/verification.md`), **emails** (`docs/email-deliverability.md`).
+- **Languages** (`lib/i18n/`): 25, English is source and fallback. Checks: `scripts/check-*.mjs`.
+- **Env, all optional:** `ZOUZA_IMAGE_MODEL`, `ZOUZA_IMAGE_QUALITY`, `ZOUZA_FLOORPLAN_MODEL`,
+  `ZOUZA_PHOTON_URL`, `NEXT_PUBLIC_MAP_STYLE`.
+- **Order to go live:** migrations 0015, 0017, 0018, 0019, then this website, then the new app build
+  together with 0016 (older app builds can't answer the new questions, so their rentals would be refused).
 
 ---
 

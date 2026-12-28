@@ -1,10 +1,11 @@
 import { askSuzi } from "@/app/actions";
+import { normalizeAmenities, normalizeCharges, normalizeRentToOwn } from "@/lib/listing-details";
 import { PROPERTY_TYPES, type Listing, type PropertyType } from "@/lib/types";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 /**
- * POST /api/suzi/ask — the Zouza mobile app's door to Suzi.
+ * POST /api/suzi/ask — the Zouza mobile app's door to Zouza.
  *
  * Native clients can't call server actions, so this hands the same
  * `askSuzi` the website uses to anyone who can POST JSON. The listing the
@@ -44,6 +45,17 @@ const listingSchema = z.object({
   furnished: z.boolean().default(false),
   verified_owner: z.boolean().default(false),
   verified_property: z.boolean().default(false),
+  verified_authorization: z.boolean().default(false),
+  other_details: z.string().max(4000).nullable().default(null),
+  amenities: z.array(z.unknown()).max(20).default([]),
+  currency: z.string().regex(/^[A-Z]{3}$/).default("EUR"),
+  advance_rent_months: z.number().nullable().default(null),
+  advance_includes_first_month: z.boolean().default(true),
+  upfront_charges: z.array(z.unknown()).max(20).default([]),
+  rental_conditions: z.string().max(4000).nullable().default(null),
+  rental_conditions_declared: z.boolean().default(false),
+  max_occupants: z.number().nullable().default(null),
+  rent_to_own: z.unknown().optional(),
   faq: z.array(z.object({ question: z.string().max(300), answer: z.string().max(1000) })).max(20).default([]),
 });
 
@@ -98,6 +110,17 @@ function toListing(input: z.infer<typeof listingSchema>): Listing {
     direct_owner: true,
     verified_owner: input.verified_owner,
     verified_property: input.verified_property,
+    verified_authorization: input.verified_authorization,
+    other_details: input.other_details,
+    amenities: normalizeAmenities(input.amenities),
+    currency: input.currency,
+    advance_rent_months: input.advance_rent_months,
+    advance_includes_first_month: input.advance_includes_first_month,
+    upfront_charges: normalizeCharges(input.upfront_charges),
+    rental_conditions: input.rental_conditions,
+    rental_conditions_declared: input.rental_conditions_declared,
+    max_occupants: input.max_occupants,
+    rent_to_own: normalizeRentToOwn(input.rent_to_own),
     last_verified_at: null,
     status: "published",
     owner_rules: null,

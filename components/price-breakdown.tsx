@@ -1,5 +1,8 @@
+"use client";
+
+import { useLocale, useT } from "@/lib/i18n/client";
 import type { Listing } from "@/lib/types";
-import { formatPrice, totalMoveIn } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 
 function Row({
   label,
@@ -20,31 +23,30 @@ function Row({
   );
 }
 
-/** The "real price" module — Zouza's transparency signature. */
+/**
+ * The prices as listed. For a rental this is shown until the owner has confirmed every move-in cost,
+ * so it gives no total; MoveInSection does once they have.
+ */
 export function PriceBreakdown({ listing }: { listing: Listing }) {
+  const t = useT();
+  const locale = useLocale();
+  const money = (n: number) => formatPrice(n, locale);
   if (listing.mode === "rent") {
     return (
       <dl className="divide-y divide-border">
-        <Row label="Monthly rent" value={formatPrice(listing.price_monthly ?? 0)} />
+        <Row label={t("price.rent")} value={money(listing.price_monthly ?? 0)} />
         <Row
-          label="Utilities (estimate)"
+          label={t("price.utilities")}
           value={
             listing.utilities_monthly
-              ? `${formatPrice(listing.utilities_monthly)} /month`
-              : "Paid separately"
+              ? t("price.utilitiesValue", { amount: money(listing.utilities_monthly) })
+              : t("price.paidSeparately")
           }
         />
-        <Row label="Deposit (refundable)" value={formatPrice(listing.deposit ?? 0)} />
-        <Row label="Zouza fee" value="€0 — never any" />
-        <div className="flex items-baseline justify-between gap-4 pt-3">
-          <dt className="text-sm font-semibold text-ink">Total due at move-in</dt>
-          <dd className="font-display text-xl font-semibold text-ink">
-            {formatPrice(totalMoveIn(listing))}
-          </dd>
-        </div>
+        <Row label={t("price.deposit")} value={listing.deposit != null ? money(listing.deposit) : t("price.notStated")} muted={listing.deposit == null} />
+        <Row label={t("price.zouzaFee")} value={t("price.neverAny")} />
         <p className="pt-3 text-xs leading-relaxed text-muted">
-          Zouza charges nothing — there is no commission or booking fee on top
-          of your rent.
+          {t("price.rentNote")}
         </p>
       </dl>
     );
@@ -52,18 +54,16 @@ export function PriceBreakdown({ listing }: { listing: Listing }) {
 
   return (
     <dl className="divide-y divide-border">
-      <Row label="Asking price" value={formatPrice(listing.price_sale ?? 0)} />
-      <Row label="Agency commission" value="None — direct from owner" />
-      <Row label="Zouza fee" value="€0 — never any" />
+      <Row label={t("price.asking")} value={money(listing.price_sale ?? 0)} />
+      {listing.owner_type === "agency" ? null : <Row label={t("price.commission")} value={t("price.noneDirect")} />}
+      <Row label={t("price.zouzaFee")} value={t("price.neverAny")} />
       <Row
-        label="Taxes & notary fees"
-        value="Vary by region"
+        label={t("price.taxes")}
+        value={t("price.vary")}
         muted
       />
       <p className="pt-3 text-xs leading-relaxed text-muted">
-        Zouza takes no cut of the sale price. Purchase taxes, notary and registry fees depend on the region
-        and your situation; Zouza does not provide legal or tax advice, so
-        always confirm final costs with an independent professional.
+        {t("price.saleNote")}
       </p>
     </dl>
   );

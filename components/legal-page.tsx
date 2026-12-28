@@ -1,3 +1,4 @@
+import { EnglishOnly } from "@/components/english-only";
 import type { ReactNode } from "react";
 
 export function LegalPage({
@@ -11,6 +12,7 @@ export function LegalPage({
 }) {
   return (
     <div className="container-page max-w-2xl py-16 md:py-20">
+      <EnglishOnly />
       <p className="eyebrow">Legal</p>
       <h1 className="mt-3 text-3xl font-semibold text-ink sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {updated}</p>
@@ -21,9 +23,9 @@ export function LegalPage({
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
       <div className="mt-2 space-y-3">{children}</div>
     </section>

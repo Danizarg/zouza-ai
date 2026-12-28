@@ -1,16 +1,12 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
-const STEP_LABELS = [
-  "Intent",
-  "Photos",
-  "Facts",
-  "AI generation",
-  "Review",
-  "Preview",
-  "Publish",
-];
+const STEP_LABELS = ["intent", "photos", "facts", "details", "generation", "review", "preview", "publish"].map((id) => `wizard.step.${id}`);
 
 export function WizardProgress({ step }: { step: number }) {
+  const t = useT();
   return (
     <ol className="flex flex-wrap items-center gap-x-2 gap-y-3">
       {STEP_LABELS.map((label, i) => {
@@ -34,7 +30,7 @@ export function WizardProgress({ step }: { step: number }) {
                 state === "upcoming" ? "text-muted" : "text-ink-2",
               )}
             >
-              {label}
+              {t(label)}
             </span>
             {index < STEP_LABELS.length ? (
               <span className="mx-1 hidden h-px w-6 bg-border sm:inline-block" aria-hidden />

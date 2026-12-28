@@ -2,14 +2,24 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(" ");
 }
 
-const eur = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
+/** The Intl tag for an interface language. English keeps the European formats the site started with. */
+const intlTag = (locale: string, english: string) => (locale === "en" ? english : locale);
 
-export function formatPrice(amount: number): string {
-  return eur.format(amount);
+const eur = new Map<string, Intl.NumberFormat>();
+
+export function formatPrice(amount: number, locale = "en", digits = 0): string {
+  const key = `${locale}:${digits}`;
+  let format = eur.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(intlTag(locale, "en-IE"), {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    eur.set(key, format);
+  }
+  return format.format(amount);
 }
 
 export function slugify(text: string): string {
@@ -26,8 +36,9 @@ export function daysAgo(iso: string): number {
   return Math.max(0, Math.round((Date.now() - then) / 86_400_000));
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
+export function formatDate(iso: string, locale = "en"): string {
+  // Always the Gregorian calendar (Persian would otherwise switch calendars).
+  return new Date(iso).toLocaleDateString(`${intlTag(locale, "en-GB")}-u-ca-gregory`, {
     day: "numeric",
     month: "short",
     year: "numeric",

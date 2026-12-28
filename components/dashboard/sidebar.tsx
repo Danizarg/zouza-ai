@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import {
   Building2,
@@ -13,19 +14,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/listings", label: "My listings", icon: Building2 },
-  { href: "/dashboard/messages", label: "Messages", icon: MessageCircle },
-  { href: "/dashboard#saved", label: "Saved homes", icon: Heart },
-  { href: "/dashboard#profile", label: "Profile", icon: User },
+  { href: "/dashboard", label: "dashboard.overview", icon: LayoutDashboard },
+  { href: "/dashboard/listings", label: "dashboard.myListings", icon: Building2 },
+  { href: "/dashboard/messages", label: "messages.title", icon: MessageCircle },
+  { href: "/dashboard#saved", label: "dashboard.savedHomes", icon: Heart },
+  { href: "/dashboard#profile", label: "dashboard.profile", icon: User },
 ] as const;
 
-const billingLink = { href: "/dashboard/billing", label: "Plan and billing", icon: CreditCard };
+const billingLink = { href: "/dashboard/billing", label: "dashboard.billing", icon: CreditCard };
 
 export function DashboardSidebar({ billing = false }: { billing?: boolean }) {
   const pathname = usePathname();
+  const t = useT();
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-border bg-white px-4 py-3 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4">
+    <nav className="flex gap-1 overflow-x-auto border-b border-border bg-white px-4 py-3 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:flex-col lg:overflow-visible lg:border-e lg:border-b-0 lg:p-4">
       {[...links, ...(billing ? [billingLink] : [])].map((link) => {
         const active = pathname === link.href.split("#")[0] && !link.href.includes("#");
         return (
@@ -38,7 +40,7 @@ export function DashboardSidebar({ billing = false }: { billing?: boolean }) {
             )}
           >
             <link.icon className="h-4 w-4" aria-hidden />
-            {link.label}
+            {t(link.label)}
           </Link>
         );
       })}

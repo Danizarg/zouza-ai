@@ -3,6 +3,7 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SuziWidget } from "@/components/suzi/suzi-widget";
+import { LocaleDocumentSync } from "@/lib/i18n/client";
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
@@ -50,8 +51,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full`}>
+    <html lang="en" dir="ltr" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col">
+        <LocaleDocumentSync />
         <MotionProvider>
           <CursorGlow />
           <SiteHeader />

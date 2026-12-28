@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { ThinkingDots } from "@/components/motion/thinking-dots";
 import { TypewriterText } from "@/components/motion/typewriter-text";
 import { askSuzi } from "@/app/actions";
@@ -15,15 +16,19 @@ interface ChatMessage {
   text: string;
 }
 
+const QUESTION_KEYS: Record<string, string> = {
+  "Is the property still available?": "chat.q.available",
+  "Are dogs allowed?": "chat.q.dogs",
+  "What is included in the price?": "chat.q.included",
+  "Are there community fees?": "chat.q.fees",
+};
+
 export function AgentChat({ listing }: { listing: Listing }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "agent",
-      text: `Hola! I'm Suzi, your AI real estate partner for “${listing.title}”. Ask me about availability, real costs, pets, parking, or the neighbourhood — I answer from ${
-        listing.verified_property ? "this listing's verified facts" : "this listing's details"
-      }.`,
-    },
-  ]);
+  const t = useT();
+  // The greeting is kept as a marker so it follows the chosen language.
+  const [stored, setMessages] = useState<(ChatMessage & { greeting?: boolean })[]>([{ role: "agent", text: "", greeting: true }]);
+  const greeting = t(listing.verified_property ? "chat.agentGreetingVerified" : "chat.agentGreeting", { title: listing.title });
+  const messages = stored.map((m) => (m.greeting ? { ...m, text: greeting } : m));
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const [typingIndex, setTypingIndex] = useState<number | null>(null);
@@ -31,7 +36,7 @@ export function AgentChat({ listing }: { listing: Listing }) {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [stored, thinking]);
 
   async function ask(question: string) {
     const q = question.trim();
@@ -62,8 +67,7 @@ export function AgentChat({ listing }: { listing: Listing }) {
       {
         role: "agent" as const,
         text:
-          reply?.text ??
-          "Sorry — I couldn't reach my brain just then. Ask me again and I'll answer from this listing's data.",
+          reply?.text ?? t("chat.agentError"),
       },
     ]);
     setTypingIndex(replyIndex);
@@ -77,19 +81,19 @@ export function AgentChat({ listing }: { listing: Listing }) {
           <ZPulse state={thinking ? "thinking" : "ready"} className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-paper">Ask Suzi about this home</p>
-          <p className="text-xs text-brand-300">Answers from what the owner told us</p>
+          <p className="text-sm font-semibold text-paper">{t("chat.askAboutHome")}</p>
+          <p className="text-xs text-brand-300">{t("chat.fromOwner")}</p>
         </div>
         {listing.verified_property ? (
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-500/15 px-2 py-1 text-[0.65rem] font-medium text-brand-300">
             <BadgeCheck className="h-3 w-3" aria-hidden />
-            Verified
+            {t("chat.verified")}
           </span>
         ) : null}
       </div>
 
       {/* The conversation is a polite live region so replies are announced.
-          Suzi's text is rendered twice on purpose: the visible copy (which
+          Zouza's text is rendered twice on purpose: the visible copy (which
           may be mid-typewriter) is hidden from assistive tech, and a
           visually hidden copy carries the full reply so it is announced
           once, not once per character. The region is focusable so the
@@ -98,7 +102,7 @@ export function AgentChat({ listing }: { listing: Listing }) {
         ref={scrollRef}
         role="log"
         aria-live="polite"
-        aria-label="Conversation with Suzi"
+        aria-label={t("chat.conversation")}
         tabIndex={0}
         className="h-80 space-y-3 overflow-y-auto px-5 py-4 focus-visible:-outline-offset-2"
       >
@@ -106,8 +110,8 @@ export function AgentChat({ listing }: { listing: Listing }) {
           <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
             <p
               className={cn(
-                "max-w-[85%] rounded-xl px-4 py-2.5 text-sm leading-relaxed",
-                m.role === "user" ? "rounded-br-md bg-brand-900 text-paper" : "rounded-bl-md bg-paper-2 text-ink-2",
+                "max-w-[85%] rounded-xl px-4 py-2.5 text-sm leading-relaxed [unicode-bidi:plaintext]",
+                m.role === "user" ? "rounded-ee-md bg-brand-900 text-paper" : "rounded-es-md bg-paper-2 text-ink-2",
               )}
             >
               {m.role === "agent" ? (
@@ -129,8 +133,8 @@ export function AgentChat({ listing }: { listing: Listing }) {
         ))}
         {thinking ? (
           <div className="flex justify-start">
-            <p className="flex items-center gap-2 rounded-xl rounded-bl-md bg-paper-2 px-4 py-2.5 text-sm text-muted">
-              Suzi is typing
+            <p className="flex items-center gap-2 rounded-xl rounded-es-md bg-paper-2 px-4 py-2.5 text-sm text-muted">
+              {t("chat.typing")}
               <span aria-hidden>
                 <ThinkingDots />
               </span>
@@ -140,7 +144,9 @@ export function AgentChat({ listing }: { listing: Listing }) {
       </div>
 
       <div className="flex flex-wrap gap-2 border-t border-border bg-paper px-5 pt-3">
-        {SUGGESTED_AGENT_QUESTIONS.slice(0, 4).map((q) => (
+        {SUGGESTED_AGENT_QUESTIONS.slice(0, 4).map((source) => {
+          const q = QUESTION_KEYS[source] ? t(QUESTION_KEYS[source]) : source;
+          return (
           <button
             key={q}
             type="button"
@@ -150,7 +156,8 @@ export function AgentChat({ listing }: { listing: Listing }) {
           >
             {q}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       <form
@@ -163,17 +170,17 @@ export function AgentChat({ listing }: { listing: Listing }) {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Suzi about this property…"
-          aria-label="Ask Suzi about this property"
+          placeholder={t("chat.askPlaceholder")}
+          aria-label={t("chat.askLabel")}
           className="min-h-11 flex-1 rounded-lg border border-border bg-white px-4 py-2 text-sm focus:border-brand-500"
         />
         <button
           type="submit"
           disabled={thinking || !input.trim()}
-          aria-label="Send"
+          aria-label={t("chat.send")}
           className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-brand-900 text-paper disabled:opacity-40"
         >
-          <Send className="h-4 w-4" aria-hidden />
+          <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </button>
       </form>
     </div>

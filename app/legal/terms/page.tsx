@@ -33,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="3. Price, paid plans and cancellation">
         <p>
-          Searching, messaging and your first live listing (up to 15 photos) are free, and Zouza
+          Searching, messaging and your first live listing (up to 20 photos) are free, and Zouza
           takes no commission on any rent or sale. If you want more homes live, you can choose a
           monthly plan on the <Link href="/pricing" className="underline hover:text-ink">pricing page</Link>.
           The number of live listings and photos per home for each plan is shown there. Anything we
@@ -110,11 +110,11 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Suzi and AI">
+      <LegalSection title="7. Zouza and AI">
         <p>
-          Suzi is an AI. Listing text, answers and search results may be generated or assisted by AI
+          Zouza is an AI. Listing text, answers and search results may be generated or assisted by AI
           and can be wrong or incomplete. Owners must check generated text before publishing it, and
-          everyone should check important facts with the owner. Suzi does not give legal, tax or
+          everyone should check important facts with the owner. Zouza does not give legal, tax or
           financial advice.
         </p>
       </LegalSection>

@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { ContactForm } from "@/components/contact-form";
 import { Reveal } from "@/components/reveal";
 import { Mail } from "lucide-react";
@@ -14,10 +15,10 @@ export default function ContactPage() {
   return (
     <div className="container-page grid gap-12 py-16 md:py-20 lg:grid-cols-[1fr_1.3fr]">
       <Reveal>
-        <p className="eyebrow">Contact</p>
-        <h1 className="mt-3 text-3xl font-semibold text-ink sm:text-4xl">Get in touch.</h1>
+        <p className="eyebrow"><T k="nav.contact" /></p>
+        <h1 className="mt-3 text-3xl font-semibold text-ink sm:text-4xl"><T k="contact.title" /></h1>
         <p className="mt-4 max-w-sm text-muted">
-          Questions, partnerships or support — send a message and a real person replies.
+          <T k="contact.intro" />
         </p>
 
         <a
@@ -29,9 +30,9 @@ export default function ContactPage() {
         </a>
 
         <p className="mt-8 max-w-sm text-xs leading-relaxed text-muted">
-          Zouza is an independent platform, not affiliated with any other property site.{" "}
+          <T k="contact.independent" />{" "}
           <Link href="/legal/disclaimer" className="underline hover:text-ink-2">
-            Read the disclaimer
+            <T k="contact.readDisclaimer" />
           </Link>
           .
         </p>

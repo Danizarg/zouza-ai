@@ -1,4 +1,5 @@
-import type { GeneratedListingContent, Listing, ListingFacts } from "@/lib/types";
+import { detailsColumns, emptyDetails, type DetailsValue } from "@/lib/listing-draft";
+import type { GeneratedListingContent, Listing, ListingFacts, ListingStatus } from "@/lib/types";
 import { slugify, totalMoveIn } from "@/lib/utils";
 
 /** Shown for a real listing with no photo: never pass off a stock home as the owner's. */
@@ -12,7 +13,7 @@ export const FALLBACK_IMAGES = [
 ];
 
 /**
- * The listing as the app sees it, assembled from the wizard's facts and Suzi's written content.
+ * The listing as the app sees it, assembled from the wizard's facts and Zouza's written content.
  * Pure: no storage, no network. In mock mode this object is saved to localStorage as-is; in
  * Supabase mode `toListingRow()` turns it into the insert and the database fills the rest.
  */
@@ -21,6 +22,8 @@ export function buildListing(
   content: GeneratedListingContent,
   imageUrls: string[],
   ownerId = "local-owner",
+  details: DetailsValue = emptyDetails(facts.rent_to_own === true),
+  options: { locale?: string; status?: ListingStatus } = {},
 ): Listing {
   const isRent = facts.intent === "rent_out";
   const slug = `${slugify(content.title)}-${Date.now().toString(36)}`;
@@ -62,7 +65,7 @@ export function buildListing(
     verified_owner: false,
     verified_property: false,
     last_verified_at: null,
-    status: "published",
+    status: options.status ?? "published",
     owner_rules: facts.owner_rules || null,
     owner_name: "You",
     rating: null,
@@ -74,7 +77,21 @@ export function buildListing(
     updated_at: new Date().toISOString(),
   };
   if (isRent) listing.total_move_in_cost = totalMoveIn(listing);
-  return listing;
+  const columns = detailsColumns(
+    details,
+    {
+      mode: listing.mode,
+      price_monthly: listing.price_monthly,
+      bedrooms: facts.bedrooms,
+      bathrooms: facts.bathrooms,
+      size_m2: facts.size_m2,
+      furnished: facts.furnished,
+      pets_allowed: facts.pets_allowed,
+      free_text: [facts.notes, facts.owner_rules].filter(Boolean).join("\n"),
+    },
+    options.locale ?? "en",
+  );
+  return { ...listing, ...columns };
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -127,5 +144,18 @@ export function toListingRow(listing: Listing, ownerId: string) {
     faq: listing.faq ?? [],
     // No geocoding yet: the pin is the area, not the door.
     location_approximate: true,
+    // Migration 0015. Stripped again by the caller if the database predates it.
+    other_details: listing.other_details ?? null,
+    amenities: listing.amenities ?? [],
+    currency: listing.currency ?? "EUR",
+    advance_rent_months: listing.advance_rent_months ?? null,
+    advance_includes_first_month: listing.advance_includes_first_month ?? true,
+    upfront_charges: listing.upfront_charges ?? [],
+    rental_conditions: listing.rental_conditions ?? null,
+    rental_conditions_declared: listing.rental_conditions_declared ?? false,
+    max_occupants: listing.max_occupants ?? null,
+    rent_to_own: listing.rent_to_own ?? null,
+    confirmations: listing.confirmations ?? [],
+    source_language: listing.source_language ?? null,
   };
 }

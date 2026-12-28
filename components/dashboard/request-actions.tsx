@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useT } from "@/lib/i18n/client";
 import { RequestStatusBadge } from "@/components/dashboard/listing-status";
 import { Button } from "@/components/ui/button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -18,6 +19,8 @@ export function RequestActions({
   status: "pending" | "confirmed" | "declined" | "cancelled";
 }) {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,7 +31,7 @@ export function RequestActions({
     setError("");
     const { error: updateError } = await supabase.from("viewing_requests").update({ status: next }).eq("id", id);
     setBusy(false);
-    if (updateError) setError(describeWriteError(updateError));
+    if (updateError) setError(describeWriteError(updateError, locale));
     else router.refresh();
   }
 
@@ -38,20 +41,20 @@ export function RequestActions({
       {incoming && status === "pending" ? (
         <>
           <Button size="sm" disabled={busy} onClick={() => setStatus("confirmed")}>
-            Confirm
+            {t("confirm.confirm")}
           </Button>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => setStatus("declined")}>
-            Decline
+            {t("dashboard.decline")}
           </Button>
         </>
       ) : null}
       {!incoming && (status === "pending" || status === "confirmed") ? (
         <Button size="sm" variant="outline" disabled={busy} onClick={() => setStatus("cancelled")}>
-          Cancel
+          {t("common.cancel")}
         </Button>
       ) : null}
       {error ? (
-        <p role="alert" className="w-full text-right text-xs text-danger">
+        <p role="alert" className="w-full text-end text-xs text-danger">
           {error}
         </p>
       ) : null}

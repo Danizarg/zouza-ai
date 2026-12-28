@@ -1,13 +1,24 @@
-/** A sentence a person can act on for a write the database refused. */
-export function describeWriteError(error: { code?: string; message?: string } | null): string {
+import { translate } from "@/lib/i18n/core";
+import { publishBlockerFromError } from "@/lib/listing-details";
+
+/** A sentence a person can act on for a write the database refused (in `locale`, English by default). */
+export function describeWriteError(error: { code?: string; message?: string } | null, locale = "en"): string {
+  const blocker = publishBlockerFromError(error?.message);
+  if (blocker) return translate(locale, `publish.blocked.${blocker}`);
+  if (error?.code === "23514" && error.message?.includes("photo_limit")) {
+    return translate(locale, "errors.photoLimit");
+  }
+  if (error?.code === "42501" && error.message?.includes("plan_required")) {
+    return translate(locale, "staging.planRequired");
+  }
   if (error?.code === "23514" && error.message?.includes("content_rejected")) {
-    return "Some of the wording was rejected by our content filter. Change it and try again.";
+    return translate(locale, "errors.contentRejected");
   }
   if (error?.code === "23514" && error.message?.includes("listing_limit")) {
-    return "You've reached the number of live listings on your plan. Unpublish one, or see Plan and billing.";
+    return translate(locale, "errors.listingLimit");
   }
   if (error?.code === "42501") {
-    return "That isn't allowed. The listing may be unpublished, or one of you has blocked the other.";
+    return translate(locale, "errors.notAllowed");
   }
-  return "Something went wrong. Please try again.";
+  return translate(locale, "errors.generic");
 }

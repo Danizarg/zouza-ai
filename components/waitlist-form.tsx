@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { joinWaitlist } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
@@ -15,6 +16,7 @@ interface WaitlistFormProps {
 }
 
 export function WaitlistForm({ interest }: WaitlistFormProps) {
+  const t = useT();
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -35,9 +37,7 @@ export function WaitlistForm({ interest }: WaitlistFormProps) {
       <div className="flex items-center gap-3 rounded-xl border border-brand-100 bg-brand-50 px-5 py-4" role="status">
         <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-700" aria-hidden />
         <p className="text-sm text-ink-2">
-          {interest
-            ? "You are on the list. We will email you before launch."
-            : "You are on the list. We will invite you before public launch — owners with photos ready get priority access."}
+          {t(interest ? "contact.joinedPro" : "contact.joined")}
         </p>
       </div>
     );
@@ -49,27 +49,27 @@ export function WaitlistForm({ interest }: WaitlistFormProps) {
         type="email"
         name="email"
         required
-        placeholder="you@example.com"
-        aria-label="Email address"
+        placeholder={t("contact.emailPlaceholder")}
+        aria-label={t("contact.emailAddress")}
         className="sm:flex-1"
       />
       {interest ? (
         <input type="hidden" name="interest" value={interest} />
       ) : (
-        <Select name="interest" aria-label="What describes you best" className="sm:w-56" defaultValue="owner">
-          <option value="owner">I own a property</option>
-          <option value="renter">I want to rent</option>
-          <option value="buyer">I want to buy</option>
-          <option value="agent">I am an agent</option>
-          <option value="curious">Just curious</option>
+        <Select name="interest" aria-label={t("contact.describesYou")} className="sm:w-56" defaultValue="owner">
+          <option value="owner">{t("contact.iOwn")}</option>
+          <option value="renter">{t("contact.wantRent")}</option>
+          <option value="buyer">{t("contact.wantBuy")}</option>
+          <option value="agent">{t("contact.iAgent")}</option>
+          <option value="curious">{t("contact.curious")}</option>
         </Select>
       )}
       <Button type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Joining…" : "Join early access"}
+        {t(status === "sending" ? "contact.joining" : "contact.join")}
       </Button>
       {status === "error" ? (
         <p className="text-sm text-danger sm:self-center" role="alert">
-          Something went wrong — please try again.
+          {t("errors.tryAgain")}
         </p>
       ) : null}
     </form>

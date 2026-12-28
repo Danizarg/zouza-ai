@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { Thread, type ThreadMessage } from "@/components/messages/thread";
 import { requireViewer } from "@/lib/auth/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -50,12 +51,12 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   return (
     <div className="container-page max-w-3xl py-8 md:py-10">
       <Link href="/dashboard/messages" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        All messages
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        <T k="messages.back" />
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold text-ink">{counterpart.name}</h1>
+      <h1 className="mt-2 text-2xl font-semibold text-ink">{counterpart.name === "Zouza user" ? <T k="messages.zouzaUser" /> : counterpart.name}</h1>
       <Link href={`/property/${c.listing_id}`} className="text-sm text-muted hover:text-ink">
-        {c.listing?.title ?? "Listing"}
+        {c.listing?.title ?? <T k="messages.listing" />}
       </Link>
       <Thread conversationId={c.id} viewerId={viewer.id} counterpart={counterpart} messages={c.messages} />
     </div>

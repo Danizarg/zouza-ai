@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 /**
- * The shared store of Suza's spoken lines. Plain functions with no server-only guard, so
+ * The shared store of Zouza's spoken lines. Plain functions with no server-only guard, so
  * scripts/check-voice-cache.mjs can run them. The route that uses them is app/api/suza/speak.
  *
  * A line is synthesised once, kept in the R2 bucket, and every later request for the same

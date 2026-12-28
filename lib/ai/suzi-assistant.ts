@@ -2,7 +2,7 @@ import { answerAgentQuestion, chatRespond } from "@/lib/ai/service";
 import type { Listing } from "@/lib/types";
 
 /**
- * Mock AI service for the global Suzi avatar assistant (site-wide guide,
+ * Mock AI service for the global Zouza avatar assistant (site-wide guide,
  * distinct from the per-property chat in lib/ai/service.ts, which this
  * module reuses when a listing is in context). Deterministic and
  * keyword-based — no API key required. Swap `getSuziResponse` for a real
@@ -28,70 +28,71 @@ export interface NavigationIntent {
   label: string;
 }
 
+/* Every text here is a message key: the panel shows it in the visitor's language. */
 const GLOBAL_QUICK_ACTIONS: QuickAction[] = [
-  { label: "Find a home", href: "/ai-search" },
-  { label: "List my property", href: "/list-with-ai" },
-  { label: "Compare homes", href: "/explore" },
-  { label: "Contact support", href: "/contact" },
+  { label: "chat.findAHome", href: "/ai-search" },
+  { label: "chat.listMyProperty", href: "/list-with-ai" },
+  { label: "chat.compareHomes", href: "/explore" },
+  { label: "chat.contactSupport", href: "/contact" },
 ];
 
 const PAGE_QUICK_ACTIONS: Record<string, QuickAction[]> = {
   "/": GLOBAL_QUICK_ACTIONS,
   "/explore": [
-    { label: "Find a home", href: "/ai-search" },
-    { label: "Homes under €900,000", prompt: "Find homes under €900,000" },
-    { label: "Sea-view properties", prompt: "Show me sea-view properties" },
+    { label: "chat.findAHome", href: "/ai-search" },
+    { label: "chat.homesUnder900000", prompt: "chat.findHomesUnder900000" },
+    { label: "chat.seaViewProperties", prompt: "chat.showMeSeaViewProperties" },
   ],
   "/ai-search": [
-    { label: "Investment properties", prompt: "Find investment properties" },
-    { label: "3-bed near the beach", prompt: "Find a 3-bedroom rental near the beach" },
-    { label: "Explain these results", prompt: "Explain these results" },
+    { label: "chat.investmentProperties", prompt: "chat.findInvestmentProperties" },
+    { label: "chat.3BedNearTheBeach", prompt: "chat.findA3BedroomRentalNearThe" },
+    { label: "chat.explainTheseResults", prompt: "chat.explainTheseResults" },
   ],
   "/list-with-ai": [
-    { label: "Upload photos", href: "/list-with-ai" },
-    { label: "Estimate my value", prompt: "Estimate my property value" },
-    { label: "Write a better description", prompt: "Write a better description" },
+    { label: "chat.uploadPhotos", href: "/list-with-ai" },
+    { label: "chat.estimateMyValue", prompt: "chat.estimateMyPropertyValue" },
+    { label: "chat.writeABetterDescription", prompt: "chat.writeABetterDescription" },
   ],
   "/pricing": [
-    { label: "Explain the fees", prompt: "Explain the fees" },
-    { label: "Any hidden costs?", prompt: "Are there hidden costs?" },
+    { label: "chat.explainTheFees", prompt: "chat.explainTheFees" },
+    { label: "chat.anyHiddenCosts", prompt: "chat.areThereHiddenCosts" },
   ],
   "/contact": [
-    { label: "Speak to support", prompt: "I want to speak to support" },
-    { label: "List my property", href: "/list-with-ai" },
+    { label: "chat.speakToSupport", prompt: "chat.iWantToSpeakToSupport" },
+    { label: "chat.listMyProperty", href: "/list-with-ai" },
   ],
 };
 
 const PROPERTY_QUICK_ACTIONS: QuickAction[] = [
-  { label: "Ask about fees", prompt: "Are there community fees?" },
-  { label: "Distance to beach", prompt: "How far is it from the beach?" },
-  { label: "Request viewing", prompt: "Can I book a viewing?" },
-  { label: "Is it available?", prompt: "Is it still available?" },
+  { label: "chat.askAboutFees", prompt: "chat.areThereCommunityFees" },
+  { label: "chat.distanceToBeach", prompt: "chat.howFarIsItFromTheBeach" },
+  { label: "chat.requestViewing", prompt: "chat.canIBookAViewing" },
+  { label: "chat.isItAvailable", prompt: "chat.isItStillAvailable" },
 ];
 
 const PAGE_SUGGESTIONS: Record<string, string[]> = {
   "/": [
-    "Help me find a home",
-    "I want to sell my property",
-    "Create my listing from photos",
-    "Explain how Zouza works",
+    "chat.helpMeFindAHome",
+    "chat.iWantToSellMyProperty",
+    "chat.createMyListingFromPhotos",
+    "chat.explainHowZouzaWorks",
   ],
-  "/explore": ["Find homes under €900,000", "Show me sea-view properties"],
+  "/explore": ["chat.findHomesUnder900000", "chat.showMeSeaViewProperties"],
   "/ai-search": [
-    "I'm moving from Germany to Marbella",
-    "Find investment properties",
-    "Find a 3-bedroom rental near the beach",
+    "chat.imMovingFromGermanyToMarbella",
+    "chat.findInvestmentProperties",
+    "chat.findA3BedroomRentalNearThe",
   ],
-  "/list-with-ai": ["Help me create my listing", "Estimate my property value", "Write a better description"],
-  "/pricing": ["Explain the fees", "Are there hidden costs?", "What does transparent pricing mean?"],
-  "/contact": ["I want to speak to support", "I want to list my property"],
+  "/list-with-ai": ["chat.helpMeCreateMyListing", "chat.estimateMyPropertyValue", "chat.writeABetterDescription"],
+  "/pricing": ["chat.explainTheFees", "chat.areThereHiddenCosts", "chat.whatDoesTransparentPricingMean"],
+  "/contact": ["chat.iWantToSpeakToSupport", "chat.iWantToListMyProperty"],
 };
 
 const PROPERTY_SUGGESTIONS = [
-  "Is this property available?",
-  "Are there community fees?",
-  "How far is the beach?",
-  "Can I request a viewing?",
+  "chat.isThisPropertyAvailable",
+  "chat.areThereCommunityFees",
+  "chat.howFarIsTheBeach",
+  "chat.canIRequestAViewing",
 ];
 
 function matchByPrefix<T>(table: Record<string, T>, route: string, fallback: T): T {
@@ -102,23 +103,14 @@ function matchByPrefix<T>(table: Record<string, T>, route: string, fallback: T):
   return match ? table[match] : fallback;
 }
 
-export function getGreetingForPage(route: string, listing?: Listing | null): string {
-  if (listing) {
-    return `Hi, I'm Suzi. 👋 Ask me anything about "${listing.title}" — availability, costs, or the neighbourhood.`;
-  }
-  if (route.startsWith("/list-with-ai")) {
-    return "Want to start by uploading photos? I can create the listing from there.";
-  }
-  if (route.startsWith("/pricing")) {
-    return "I can explain how Zouza avoids hidden costs.";
-  }
-  if (route.startsWith("/ai-search") || route.startsWith("/explore")) {
-    return "Tell me what you're looking for and I'll help you narrow it down.";
-  }
-  if (route.startsWith("/contact")) {
-    return "Not sure who to contact? I can point you in the right direction.";
-  }
-  return "Hi, I'm Suzi. You can tell me what you're looking for.";
+/** The greeting's message key and values. */
+export function getGreetingForPage(route: string, listing?: Listing | null): { key: string; params?: Record<string, string> } {
+  if (listing) return { key: "chat.greetingListing", params: { title: listing.title } };
+  if (route.startsWith("/list-with-ai")) return { key: "chat.greetingList" };
+  if (route.startsWith("/pricing")) return { key: "chat.greetingPricing" };
+  if (route.startsWith("/ai-search") || route.startsWith("/explore")) return { key: "chat.greetingSearch" };
+  if (route.startsWith("/contact")) return { key: "chat.greetingContact" };
+  return { key: "chat.greetingDefault" };
 }
 
 export function getPageSuggestions(route: string): string[] {
@@ -135,7 +127,7 @@ export function getQuickActions(route: string): QuickAction[] {
 export function detectNavigationIntent(message: string): NavigationIntent | null {
   const m = message.toLowerCase();
   if (/(sell|list my|upload photo|create my listing)/.test(m)) {
-    return { href: "/list-with-ai", label: "Start listing with Suzi" };
+    return { href: "/list-with-ai", label: "Start listing with Zouza" };
   }
   if (/(rent|rental)/.test(m) && !/(buy|purchase)/.test(m)) {
     return { href: "/explore", label: "Explore Homes" };

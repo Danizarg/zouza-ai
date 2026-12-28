@@ -1,42 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  /* Zouza design system v2 (2026-10-16) — violet. Mirrored, hex for hex, in design/tokens.json for the mobile app. */
+  /* Zouza design system v3 (2026-12-28): coral, orange and red. Mirrored, hex for hex, in design/tokens.json for the mobile app. */
 
-  /* Brand scale, derived from #7255F0 */
-  --color-brand-50: #f4f1fe;
-  --color-brand-100: #eeeafe;
-  --color-brand-200: #dcd4fc;
-  --color-brand-300: #c1b3f9;
-  --color-brand-400: #9c86f5;
-  --color-brand-500: #7255f0;
-  --color-brand-600: #5e3fe0;
-  --color-brand-700: #4b2fc4;
-  --color-brand-800: #3b259c;
-  --color-brand-900: #2d1f7a;
-  --color-brand-950: #231760;
+  /* Brand scale. 500 and darker carry white text (4.5:1 or better); 400 is the coral accent, with ink text. */
+  --color-brand-50: #fff4f0;
+  --color-brand-100: #ffe5dd;
+  --color-brand-200: #ffcabb;
+  --color-brand-300: #ffa68f;
+  --color-brand-400: #ff7657;
+  --color-brand-500: #d73817;
+  --color-brand-600: #bf3013;
+  --color-brand-700: #9c2710;
+  --color-brand-800: #7a2110;
+  --color-brand-900: #541a12;
+  --color-brand-950: #300d08;
 
-  /* Neutrals — cool, violet-tinted */
-  --color-paper: #faf9fc;
-  --color-paper-2: #f2f0f7;
+  /* Neutrals, warm */
+  --color-paper: #fffbf9;
+  --color-paper-2: #fbf1ec;
   --color-surface: #ffffff;
-  --color-border: #e6e3ef;
-  --color-border-strong: #8f8aa6;
-  --color-ink: #24223a;
-  --color-ink-2: #3a3850;
-  --color-muted: #6a6880;
-  --color-muted-2: #747286;
-  --color-faint: #9896a8;
+  --color-border: #f0dfd7;
+  --color-border-strong: #96796f;
+  --color-ink: #2a1712;
+  --color-ink-2: #4a332c;
+  --color-muted: #735c55;
+  --color-muted-2: #7a645c;
+  --color-faint: #9e8a83;
 
-  /* Semantic */
-  --color-success: #2e7d5b;
-  --color-danger: #b4453d;
+  /* Second accent: ink text on it, never white. */
+  --color-accent: #f97316;
+  --color-accent-soft: #ffedd5;
+
+  /* Semantic. Danger is a crimson, apart from the brand red, and always comes with an icon or words. */
+  --color-success: #2a7553;
+  --color-danger: #a3123a;
 
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(36 34 58 / 0.05), 0 10px 28px -14px rgb(36 34 58 / 0.14);
-  --shadow-lift: 0 2px 4px rgb(36 34 58 / 0.07), 0 18px 44px -16px rgb(36 34 58 / 0.24);
+  --shadow-card: 0 1px 2px rgb(74 36 24 / 0.05), 0 10px 28px -14px rgb(74 36 24 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(74 36 24 / 0.07), 0 18px 44px -16px rgb(74 36 24 / 0.24);
 }
 
 @layer base {
