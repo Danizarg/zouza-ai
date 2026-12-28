@@ -7,7 +7,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 
 /**
- * Real model access for Suzi — SERVER ONLY.
+ * Real model access for Zouza — SERVER ONLY.
  *
  * This module is the only place in the codebase that talks to a model
  * provider. It is deliberately kept out of `lib/ai/service.ts` and
@@ -125,7 +125,7 @@ export interface Turn {
 }
 
 export interface ModelRequest {
-  /** System prompt — Suzi's persona and rules. */
+  /** System prompt — Zouza's persona and rules. */
   system: string;
   messages: Turn[];
   /** Reasoning tokens count against this, so keep headroom above the answer. */
@@ -157,7 +157,7 @@ export async function runText(request: ModelRequest): Promise<string | null> {
         // Matches the "keep it short" rule in the prompt — small models
         // follow an explicit parameter more reliably than prose.
         text: { verbosity: effort === "low" ? "low" : "medium" },
-        // Suzi carries visitors' own words about where they want to live.
+        // Zouza carries visitors' own words about where they want to live.
         // Don't leave that sitting in provider-side storage.
         store: false,
       });
@@ -250,6 +250,102 @@ export async function runStructured<T>(
     return response.parsed_output ?? null;
   } catch (error) {
     logFailure("structured", error);
+    return null;
+  }
+}
+
+export interface VisionRequest<T> {
+  system: string;
+  text: string;
+  /** data: or https: URLs, in order; the model refers to them by position. */
+  images: string[];
+  schema: z.ZodType<T>;
+  schemaName: string;
+  maxTokens?: number;
+  /** "low" is enough to recognise a room; "high" for drawings and small print. */
+  detail?: "low" | "high";
+  /** A stronger model for one job (e.g. floor plans); the default model otherwise. */
+  model?: string;
+}
+
+/**
+ * Structured output from text plus images (low detail: room recognition, not fine print).
+ * Same contract as runStructured: null on any failure, never throws.
+ */
+export async function runVisionStructured<T>(request: VisionRequest<T>): Promise<T | null> {
+  const provider = getAiProvider();
+  const model = request.model || getAiModel();
+  if (!provider || !model || request.images.length === 0) return null;
+  const maxTokens = request.maxTokens ?? 4_000;
+  try {
+    if (provider === "openai") {
+      const response = await getOpenAI().responses.parse({
+        model,
+        instructions: request.system,
+        input: [
+          {
+            role: "user",
+            content: [
+              { type: "input_text", text: request.text },
+              ...request.images.map((url) => ({ type: "input_image" as const, image_url: url, detail: request.detail ?? ("low" as const) })),
+            ],
+          },
+        ],
+        max_output_tokens: maxTokens,
+        reasoning: { effort: "low" },
+        text: { format: zodTextFormat(request.schema, request.schemaName) },
+        store: false,
+      });
+      warnIfIncomplete("vision", response.status, response.incomplete_details?.reason);
+      return response.output_parsed ?? null;
+    }
+
+    const content = [
+      ...request.images.map((url) => {
+        const m = url.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/);
+        return m
+          ? { type: "image" as const, source: { type: "base64" as const, media_type: m[1] as "image/jpeg", data: m[2] } }
+          : { type: "image" as const, source: { type: "url" as const, url } };
+      }),
+      { type: "text" as const, text: request.text },
+    ];
+    const response = await getAnthropic().messages.parse({
+      model,
+      max_tokens: maxTokens,
+      system: request.system,
+      messages: [{ role: "user", content }],
+      output_config: { effort: "low", format: zodOutputFormat(request.schema) },
+    });
+    if (response.stop_reason === "refusal") return null;
+    return response.parsed_output ?? null;
+  } catch (error) {
+    logFailure("vision", error);
+    return null;
+  }
+}
+
+/**
+ * Edits one photo from a prompt (virtual staging, redesign) with OpenAI's image model.
+ * Returns PNG bytes, or null when there is no OpenAI key or the call fails.
+ * Model: ZOUZA_IMAGE_MODEL (default gpt-image-2.6-sunburst); quality: ZOUZA_IMAGE_QUALITY (default medium).
+ */
+export async function editImage(input: { image: Uint8Array; mime: string; prompt: string }): Promise<Uint8Array | null> {
+  if (!process.env.OPENAI_API_KEY) return null;
+  try {
+    const { toFile } = await import("openai");
+    const ext = input.mime === "image/png" ? "png" : input.mime === "image/webp" ? "webp" : "jpg";
+    const quality = (process.env.ZOUZA_IMAGE_QUALITY as "low" | "medium" | "high" | undefined) || "medium";
+    const response = await getOpenAI().images.edit({
+      model: process.env.ZOUZA_IMAGE_MODEL || "gpt-image-2.6-sunburst",
+      image: await toFile(Buffer.from(input.image), `photo.${ext}`, { type: input.mime }),
+      prompt: input.prompt,
+      quality,
+      output_format: "png",
+    });
+    const encoded = response.data?.[0]?.b64_json;
+    return encoded ? new Uint8Array(Buffer.from(encoded, "base64")) : null;
+  } catch (error) {
+    logFailure("image", error);
     return null;
   }
 }

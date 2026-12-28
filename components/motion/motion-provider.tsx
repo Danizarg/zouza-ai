@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  *
  * Only `MotionConfig` is imported here (framer-motion is side-effect
  * free), so the shared layout bundle gets the context, not the `motion`
- * component factory — that stays in the lazily loaded Suzi chunk and the
+ * component factory — that stays in the lazily loaded Zouza chunk and the
  * pages that animate.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {

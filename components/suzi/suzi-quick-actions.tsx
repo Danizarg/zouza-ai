@@ -9,7 +9,7 @@ const CHIP =
 
 /**
  * Page-aware shortcuts under the transcript: a link when the action
- * navigates somewhere, a button when it sends a prompt to Suzi.
+ * navigates somewhere, a button when it sends a prompt to Zouza.
  */
 export function SuziQuickActions({
   actions,

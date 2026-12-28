@@ -30,7 +30,8 @@ Deno.serve(async (req) => {
   });
   const port = Number(Deno.env.get("SMTP_PORT") || 465);
   const mailer = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
-  const from = Deno.env.get("SMTP_FROM") || `Zouza <${user}>`;
+  // Always our own domain, so SPF, DKIM and DMARC line up even if the mailbox login is something else.
+  const from = Deno.env.get("SMTP_FROM") || "Zouza <info@zouza.ai>";
 
   try {
     const outcome = await notify(body.table, body.id, {

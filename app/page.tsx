@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { Doors } from "@/components/home/doors";
 import { Landing } from "@/components/home/landing";
 import { NlSearchDemo } from "@/components/home/nl-search-demo";
@@ -9,24 +10,21 @@ import { getPublishedListings } from "@/lib/listings";
 import { Camera, MessageCircle, Rocket } from "lucide-react";
 import Link from "next/link";
 
-/** The example in the prompt's empty field — the campaign's "flat in Valencia" line. */
-const SUZI_PLACEHOLDER = "A flat in Valencia near the beach, under €1,500 a month…";
-
 /**
  * The same ask, phrased so the deterministic parser ranks rentals only. It
  * has no model to infer that "a month" means rent (the model path does), so
- * the seeded results below the field show what Suzi would actually answer.
+ * the seeded results below the field show what Zouza would actually answer.
  */
 const SEED_QUERY = "A flat to rent in Valencia near the beach, under €1,500 a month";
 
 const steps = [
-  { icon: Camera, label: "Upload photos" },
-  { icon: MessageCircle, label: "Answer a few questions" },
-  { icon: Rocket, label: "Go live" },
+  { icon: Camera, label: "home.stepUpload" },
+  { icon: MessageCircle, label: "home.stepAnswer" },
+  { icon: Rocket, label: "home.stepLive" },
 ] as const;
 
 /*
- * Visible words (excluding listing-card data, header/footer, the Suzi widget
+ * Visible words (excluding listing-card data, header/footer, the Zouza widget
  * and transient states): landing 23 · §1 36 (incl. the three "% match"
  * badges) · §2 21 · §3 5 · §4 11 = 96, under the 140 budget. Section
  * headings stay at or under six words.
@@ -44,17 +42,17 @@ export default async function HomePage() {
     <>
       <Landing />
 
-      {/* §1 Ask Suzi */}
+      {/* §1 Ask Zouza */}
       <section id="suzi" className="container-page scroll-mt-14 py-16 md:py-20" aria-labelledby="suzi-title">
         <Reveal>
           <h2 id="suzi-title" className="text-3xl font-semibold text-ink sm:text-4xl">
-            Hi, I&rsquo;m Suzi.
+            <T k="home.hello" />
           </h2>
-          <p className="mt-3 max-w-lg text-muted">Your AI real estate partner. Tell me what you need.</p>
+          <p className="mt-3 max-w-lg text-muted"><T k="home.helloText" /></p>
         </Reveal>
         <Reveal delay={0.1}>
           <div className="mt-8 max-w-3xl">
-            <NlSearchDemo placeholder={SUZI_PLACEHOLDER} seedQuery={SEED_QUERY} initialResults={seeded} />
+            <NlSearchDemo seedQuery={SEED_QUERY} initialResults={seeded} />
           </div>
         </Reveal>
       </section>
@@ -64,7 +62,7 @@ export default async function HomePage() {
         <div className="container-page">
           <Reveal>
             <h2 id="list-title" className="text-3xl font-semibold text-ink sm:text-4xl">
-              Photos in. Listing out.
+              <T k="home.listTitle" />
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -76,8 +74,8 @@ export default async function HomePage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
                   <Camera className="h-5 w-5" aria-hidden />
                 </span>
-                <span className="font-semibold text-ink">Start your listing</span>
-                <span className="text-xs text-muted">Free to list. No commission.</span>
+                <span className="font-semibold text-ink"><T k="home.startListing" /></span>
+                <span className="text-xs text-muted"><T k="home.freeNoCommission" /></span>
               </Link>
             </Reveal>
             <div className="grid gap-5 sm:grid-cols-3">
@@ -87,7 +85,7 @@ export default async function HomePage() {
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-900 text-brand-300">
                       <s.icon className="h-5 w-5" aria-hidden />
                     </span>
-                    <p className="mt-4 text-sm font-semibold text-ink">{s.label}</p>
+                    <p className="mt-4 text-sm font-semibold text-ink"><T k={s.label} /></p>
                   </div>
                 </Reveal>
               ))}
@@ -102,10 +100,10 @@ export default async function HomePage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="homes-title" className="text-3xl font-semibold text-ink sm:text-4xl">
-              Homes on Zouza
+              <T k="home.homesTitle" />
             </h2>
             <Link href="/explore" className={buttonClasses("outline", "md")}>
-              View all
+              <T k="home.viewAll" />
             </Link>
           </div>
         </Reveal>
@@ -128,7 +126,7 @@ export default async function HomePage() {
         <div className="container-page">
           <Reveal className="mx-auto flex max-w-xl flex-col items-center text-center">
             <h2 id="close-title" className="text-3xl font-semibold text-ink sm:text-4xl">
-              Tell Suzi what you need.
+              <T k="home.closeTitle" />
             </h2>
             <Doors className="mt-8" />
           </Reveal>

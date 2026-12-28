@@ -1,5 +1,7 @@
 "use client";
 
+import { rich } from "@/components/t";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -17,6 +19,8 @@ function safeNextPath(raw: string | null, fallback = "/dashboard"): string {
 }
 
 function SignUpForm() {
+  const locale = useLocale();
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
@@ -36,7 +40,7 @@ function SignUpForm() {
         email,
         password,
         options: {
-          data: { full_name: name, terms_version: TERMS_VERSION },
+          data: { full_name: name, terms_version: TERMS_VERSION, locale },
           // The confirmation link comes back through /auth/callback, which exchanges it for a
           // session and continues to `next`. (Must be on the Supabase redirect allow list;
           // otherwise the link lands on the Site URL and the proxy forwards it there.)
@@ -60,15 +64,14 @@ function SignUpForm() {
   if (status === "confirm") {
     return (
       <AuthCard
-        title="Check your inbox"
-        subtitle="Confirm your email to finish signing up."
+        title={t("auth.checkInbox")}
+        subtitle={t("auth.confirmToFinish")}
         footer={null}
       >
         <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
           <p className="text-sm text-ink-2">
-            We sent a confirmation link to {email}. Open it in this browser and you&rsquo;ll be
-            signed in straight away.
+            {t("auth.sentLink", { email })}
           </p>
         </div>
       </AuthCard>
@@ -77,27 +80,27 @@ function SignUpForm() {
 
   return (
     <AuthCard
-      title="Create your account"
+      title={t("auth.createYourAccount")}
       subtitle={
         isSupabaseConfigured()
-          ? "Free to join — save homes, enquire, or start a listing."
-          : "Demo mode — this creates a local session only."
+          ? t("auth.freeToJoin")
+          : t("auth.demoSignUp")
       }
       footer={
         <>
-          Already have an account?{" "}
+          {t("auth.haveAccount")}{" "}
           <Link
             href={`/auth/sign-in?next=${encodeURIComponent(next)}`}
             className="font-medium text-brand-600 hover:text-brand-700"
           >
-            Sign in
+            {t("nav.signIn")}
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="name">Full name</Label>
+          <Label htmlFor="name">{t("auth.fullName")}</Label>
           <Input
             id="name"
             required
@@ -107,7 +110,7 @@ function SignUpForm() {
           />
         </div>
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("verify.field.email")}</Label>
           <Input
             id="email"
             type="email"
@@ -118,8 +121,8 @@ function SignUpForm() {
           />
         </div>
         <div>
-          <Label htmlFor="password" hint="at least 8 characters">
-            Password
+          <Label htmlFor="password" hint={t("auth.passwordHint")}>
+            {t("auth.password")}
           </Label>
           <Input
             id="password"
@@ -134,15 +137,18 @@ function SignUpForm() {
         <label className="flex items-start gap-2.5 text-sm text-ink-2">
           <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-600" />
           <span>
-            I am 18 or older and I accept the{" "}
-            <Link href="/legal/terms" target="_blank" className="underline hover:text-ink">
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/legal/privacy" target="_blank" className="underline hover:text-ink">
-              Privacy Policy
-            </Link>
-            .
+            {rich(t("auth.accept"), {
+              terms: (
+                <Link href="/legal/terms" target="_blank" className="underline hover:text-ink">
+                  {t("auth.terms")}
+                </Link>
+              ),
+              privacy: (
+                <Link href="/legal/privacy" target="_blank" className="underline hover:text-ink">
+                  {t("auth.privacy")}
+                </Link>
+              ),
+            })}
           </span>
         </label>
         {error ? (
@@ -151,7 +157,7 @@ function SignUpForm() {
           </p>
         ) : null}
         <Button type="submit" disabled={status === "loading"} className="w-full">
-          {status === "loading" ? "Creating account…" : "Create account"}
+          {t(status === "loading" ? "auth.creating" : "auth.createAccount")}
         </Button>
       </form>
     </AuthCard>

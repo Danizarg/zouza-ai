@@ -23,7 +23,7 @@ export function Label({
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-ink-2">
       {children}
-      {hint ? <span className="ml-2 font-normal text-muted">{hint}</span> : null}
+      {hint ? <span className="ms-2 font-normal text-muted">{hint}</span> : null}
     </label>
   );
 }
@@ -50,7 +50,7 @@ export function Select({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(controlClasses, "appearance-none pr-8", className)} {...props}>
+    <select className={cn(controlClasses, "appearance-none pe-8", className)} {...props}>
       {children}
     </select>
   );

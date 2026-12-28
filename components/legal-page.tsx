@@ -1,3 +1,4 @@
+import { EnglishOnly } from "@/components/english-only";
 import type { ReactNode } from "react";
 
 export function LegalPage({
@@ -11,6 +12,7 @@ export function LegalPage({
 }) {
   return (
     <div className="container-page max-w-2xl py-16 md:py-20">
+      <EnglishOnly />
       <p className="eyebrow">Legal</p>
       <h1 className="mt-3 text-3xl font-semibold text-ink sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {updated}</p>

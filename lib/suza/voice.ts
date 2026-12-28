@@ -1,5 +1,5 @@
 /**
- * Suza's voice: who she sounds like and how the raw synthesis is shaped. SERVER ONLY.
+ * Zouza's voice: who she sounds like and how the raw synthesis is shaped. SERVER ONLY.
  * Copied unchanged from the app's original route so she sounds the same.
  */
 // marin, steered towards the reference voice the user chose: female, neutral
@@ -11,7 +11,19 @@ export const TTS_VOICE = process.env.SUZA_TTS_VOICE || "marin";
 // wording took nearly twice as long as the reference to say the same sentence.
 export const TTS_INSTRUCTIONS =
   process.env.SUZA_TTS_INSTRUCTIONS ||
+  // Kept word for word: changing it changes her voice and throws away every stored clip.
   "You are Suza, a calm, reassuring property companion. Speak in a smooth, warm voice with a neutral American accent: mid pitch with gentle, natural movement and precise, clear articulation. Sound confident and composed, with quiet authority and a soothing warmth. Keep the voice fully voiced and smooth, never breathy, whispery or airy, and keep s and z sounds soft. Never bright, chirpy or salesy. Speak at a natural, conversational pace: steady and unrushed, but never slow or drawn out.";
+/** The same voice in another language: only the accent line differs. English is untouched. */
+export function instructionsFor(language: string): string {
+  if (language === "en") return TTS_INSTRUCTIONS;
+  let name = language;
+  try {
+    name = new Intl.DisplayNames(["en"], { type: "language" }).of(language) ?? language;
+  } catch {
+    // an odd code: the text itself still tells the model the language
+  }
+  return `${TTS_INSTRUCTIONS.replace("with a neutral American accent", `in ${name}, with a native, neutral ${name} accent`)} The line is in ${name}: read it as a native speaker would.`;
+}
 /** Bump when `shape` changes so cached clips are re-rendered. */
 export const SHAPE_VERSION = 4;
 
@@ -241,7 +253,7 @@ export function shape(raw: Float32Array, sr: number): { left: Float32Array; righ
   // Cut the dead air off the end. The echo is inaudible long before the 900 ms
   // it is given, and the model leaves its own quiet after the last word on top
   // of that; together they ran to more than a second. The player has to play all
-  // of it before it reports the line finished, and Suza leads the flow by voice,
+  // of it before it reports the line finished, and Zouza leads the flow by voice,
   // so every one of those seconds is a pause between her steps.
   const floor = 0.0015; // about -56 dBFS: below anything a phone speaker renders
   let last = n - 1;

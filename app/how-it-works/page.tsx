@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { ZMark } from "@/components/brand/z-mark";
 import { Reveal } from "@/components/reveal";
 import { ArrowRight, Home, KeyRound, ListChecks, Search } from "lucide-react";
@@ -8,7 +9,7 @@ import type { ComponentType, SVGProps } from "react";
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "Tell Suzi what you need. She searches the homes on Zouza, explains every match and connects you with the owner. Listing and searching are free.",
+    "Tell Zouza what you need. She searches the homes, explains every match and connects you with the owner. Listing and searching are free.",
 };
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -16,37 +17,37 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const steps: readonly { icon: Icon; title: string; text: string }[] = [
   {
     icon: ZMark,
-    title: "Tell Suzi",
-    text: "Describe the home you want in plain words. Type or speak.",
+    title: "how.tell",
+    text: "how.tellText",
   },
   {
     icon: Search,
-    title: "Suzi finds it",
-    text: "She searches every listing and shortlists what matches.",
+    title: "how.finds",
+    text: "how.findsText",
   },
   {
     icon: ListChecks,
-    title: "See why it fits",
-    text: "Each match shows a score and the reasons behind it.",
+    title: "how.why",
+    text: "how.whyText",
   },
   {
     icon: KeyRound,
-    title: "Make it happen",
-    text: "Ask the home anything, then message its owner or request a viewing.",
+    title: "how.happen",
+    text: "how.happenText",
   },
 ];
 
 const doors: readonly { icon: Icon; title: string; next: string; href: string }[] = [
   {
     icon: Search,
-    title: "Find a home",
-    next: "Tell Suzi what you need. She shortlists what matches.",
+    title: "nav.findHome",
+    next: "about.findText",
     href: "/ai-search",
   },
   {
     icon: Home,
-    title: "List your home",
-    next: "Photos plus a short chat. Suzi writes the listing.",
+    title: "nav.listHome",
+    next: "about.listText",
     href: "/list-with-ai",
   },
 ];
@@ -57,12 +58,12 @@ export default function HowItWorksPage() {
       <section className="border-b border-border bg-paper-2 py-16 md:py-20">
         <div className="container-page max-w-2xl">
           <Reveal>
-            <p className="eyebrow">How it works</p>
+            <p className="eyebrow"><T k="nav.howItWorks" /></p>
             <h1 className="mt-3 text-4xl font-semibold text-ink sm:text-5xl">
-              One conversation, four steps.
+              <T k="how.title" />
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              Suzi is your AI real estate partner. Here is what happens next.
+              <T k="how.intro" />
             </p>
           </Reveal>
         </div>
@@ -77,8 +78,8 @@ export default function HowItWorksPage() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-900 text-brand-300">
                     <step.icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <h2 className="mt-4 font-sans text-base font-semibold text-ink">{step.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
+                  <h2 className="mt-4 font-sans text-base font-semibold text-ink"><T k={step.title} /></h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted"><T k={step.text} /></p>
                 </div>
               </Reveal>
             </li>
@@ -89,8 +90,8 @@ export default function HowItWorksPage() {
       <section className="border-y border-border bg-brand-900 py-16 text-paper md:py-20">
         <div className="container-page">
           <Reveal>
-            <p className="eyebrow text-brand-300">Start here</p>
-            <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Two doors, one Suzi.</h2>
+            <p className="eyebrow text-brand-300"><T k="how.startHere" /></p>
+            <h2 className="mt-3 text-3xl font-semibold sm:text-4xl"><T k="how.twoDoors" /></h2>
           </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {doors.map((door, i) => (
@@ -103,13 +104,13 @@ export default function HowItWorksPage() {
                     <door.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="mt-6 flex items-center gap-2 font-display text-2xl font-semibold text-paper">
-                    {door.title}
+                    <T k={door.title} />
                     <ArrowRight
-                      className="h-5 w-5 text-brand-300 transition-transform group-hover:translate-x-0.5"
+                      className="h-5 w-5 text-brand-300 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                       aria-hidden
                     />
                   </span>
-                  <span className="mt-1.5 block text-sm leading-relaxed text-brand-200">{door.next}</span>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-brand-200"><T k={door.next} /></span>
                 </Link>
               </Reveal>
             ))}
@@ -120,14 +121,14 @@ export default function HowItWorksPage() {
       <section className="container-page py-12 md:py-16">
         <Reveal>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-2">
-            Listing is free. Searching is free. No commission.
+            <T k="how.free" />
           </p>
           <Link
             href="/pricing"
             className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"
           >
-            See pricing
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            <T k="how.seePricing" />
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
           </Link>
         </Reveal>
       </section>

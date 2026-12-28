@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { ZPulse, type ZPulseState } from "@/components/brand/z-mark";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
@@ -15,7 +16,7 @@ function focusableWithin(root: HTMLElement): HTMLElement[] {
 }
 
 /**
- * The open Suzi conversation: a modal dialog in the ARIA sense — focus is
+ * The open Zouza conversation: a modal dialog in the ARIA sense — focus is
  * trapped inside and the page behind is announced as inert — while it
  * stays a floating panel visually. Tab and Shift+Tab cycle through the
  * panel's controls; Escape, moving focus in on open and returning it to
@@ -32,12 +33,13 @@ export function SuziPanel({
 }: {
   id?: string;
   subtitle: string;
-  /** Drives the Z mark in the header: still when ready, drawing while Suzi thinks. */
+  /** Drives the Z mark in the header: still when ready, drawing while Zouza thinks. */
   state?: ZPulseState;
   onClose: () => void;
   panelRef?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
+  const t = useT();
   const titleId = useId();
   const subtitleId = useId();
 
@@ -81,7 +83,7 @@ export function SuziPanel({
       transition={{ duration: 0.22, ease: "easeOut" }}
       className="flex h-[min(560px,75dvh)] w-[min(380px,92vw)] flex-col overflow-hidden rounded-xl border border-border bg-white shadow-lift focus-visible:outline-offset-[-2px]"
     >
-      <div className="flex shrink-0 items-center gap-3 border-b border-border bg-brand-900 py-3 pr-2 pl-4">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border bg-brand-900 py-3 pe-2 ps-4">
         <span
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white"
           aria-hidden
@@ -90,7 +92,7 @@ export function SuziPanel({
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="font-sans text-sm font-semibold tracking-normal text-paper">
-            Suzi
+            Zouza
           </h2>
           <p id={subtitleId} className="truncate text-xs text-brand-300">
             {subtitle}
@@ -99,7 +101,7 @@ export function SuziPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close Suzi"
+          aria-label={t("chat.close")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand-300 transition-colors hover:bg-brand-800 hover:text-paper focus-visible:outline-brand-300 cursor-pointer"
         >
           <X className="h-5 w-5" aria-hidden />

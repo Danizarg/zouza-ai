@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { ZBadge } from "@/components/brand/z-mark";
 import { Doors } from "@/components/home/doors";
 import { Tide } from "@/components/home/tide";
@@ -32,8 +33,8 @@ export function Landing() {
           className={cn(styles.rise, "mt-8 max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl")}
           style={{ animationDelay: "0.08s" }}
         >
-          Just tell Suzi what you need.
-          <span className="block">She&rsquo;ll do the rest.</span>
+          <T k="home.heroLine1" />
+          <span className="block"><T k="home.heroLine2" /></span>
         </h1>
 
         <div className={cn(styles.rise, "mt-10 flex w-full justify-center")} style={{ animationDelay: "0.16s" }}>
@@ -41,7 +42,7 @@ export function Landing() {
         </div>
 
         <p className={cn(styles.rise, "mt-5 text-sm text-muted")} style={{ animationDelay: "0.24s" }}>
-          Free to search. Free to list. No commission.
+          <T k="home.heroSupport" />
         </p>
       </div>
 
@@ -54,7 +55,7 @@ export function Landing() {
           "absolute left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 rounded-lg px-4 py-2 text-[0.75rem] font-semibold tracking-[0.14em] text-muted uppercase",
         )}
       >
-        Scroll
+        <T k="home.scroll" />
         <span aria-hidden className={cn(styles.cueLine, "block w-px")} />
       </a>
 

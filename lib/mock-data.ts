@@ -106,6 +106,9 @@ function listing(seed: Seed): Listing {
 export const MOCK_LISTINGS: Listing[] = [
   listing({
     id: "l-valencia-penthouse",
+    latitude: 39.4699,
+    longitude: -0.3763,
+    location_approximate: true,
     mode: "rent",
     title: "Light-Filled Penthouse with Sea-Facing Terrace in El Cabanyal",
     slug: "penthouse-el-cabanyal-valencia",
@@ -144,6 +147,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-javea-villa",
+    latitude: 38.7566,
+    longitude: 0.2035,
+    location_approximate: true,
     mode: "rent",
     title: "Whitewashed Villa with Pool and Montgó Views, Jávea",
     slug: "villa-pool-javea",
@@ -182,6 +188,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-palma-apartment",
+    latitude: 39.5712,
+    longitude: 2.6466,
+    location_approximate: true,
     mode: "rent",
     title: "Restored Old-Town Apartment with Stone Walls, Palma",
     slug: "old-town-apartment-palma",
@@ -217,6 +226,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-alicante-flat",
+    latitude: 38.3452,
+    longitude: -0.481,
+    location_approximate: true,
     mode: "rent",
     title: "Bright Two-Bedroom Flat near Playa San Juan, Alicante",
     slug: "flat-playa-san-juan-alicante",
@@ -253,6 +265,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-seville-townhouse",
+    latitude: 37.3826,
+    longitude: -6.005,
+    location_approximate: true,
     mode: "rent",
     title: "Andalusian Townhouse with Patio in Triana, Seville",
     slug: "townhouse-triana-seville",
@@ -289,6 +304,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-barcelona-studio",
+    latitude: 41.3917,
+    longitude: 2.1649,
+    location_approximate: true,
     mode: "rent",
     title: "Design Studio Steps from Passeig de Gràcia, Barcelona",
     slug: "studio-eixample-barcelona",
@@ -324,6 +342,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-marbella-villa",
+    latitude: 36.508,
+    longitude: -4.937,
+    location_approximate: true,
     mode: "buy",
     title: "Contemporary Villa with Infinity Pool, Golden Mile, Marbella",
     slug: "villa-golden-mile-marbella",
@@ -356,6 +377,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-denia-apartment",
+    latitude: 38.8408,
+    longitude: 0.1057,
+    location_approximate: true,
     mode: "buy",
     title: "Frontline Beach Apartment with Wide Sea Views, Dénia",
     slug: "beach-apartment-denia",
@@ -388,6 +412,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-granada-carmen",
+    latitude: 37.181,
+    longitude: -3.593,
+    location_approximate: true,
     mode: "buy",
     title: "Historic Carmen with Alhambra Views, Albaicín, Granada",
     slug: "carmen-albaicin-granada",
@@ -416,6 +443,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-sitges-townhouse",
+    latitude: 41.237,
+    longitude: 1.811,
+    location_approximate: true,
     mode: "buy",
     title: "Renovated Townhouse Two Streets from the Sea, Sitges",
     slug: "townhouse-centre-sitges",
@@ -445,6 +475,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-mallorca-finca",
+    latitude: 39.766,
+    longitude: 2.715,
+    location_approximate: true,
     mode: "buy",
     title: "Stone Finca with Olive Grove and Pool near Sóller, Mallorca",
     slug: "finca-soller-mallorca",
@@ -475,6 +508,9 @@ export const MOCK_LISTINGS: Listing[] = [
   }),
   listing({
     id: "l-malaga-penthouse",
+    latitude: 36.7213,
+    longitude: -4.4217,
+    location_approximate: true,
     mode: "buy",
     title: "New-Build Penthouse over the Port, Málaga Centro",
     slug: "penthouse-soho-malaga",
@@ -522,7 +558,7 @@ export const MOCK_REVIEWS: Review[] = [
     author_name: "Sofia",
     rating: 5,
     comment:
-      "The listing matched reality exactly — photos, costs, everything. Suzi answered my questions at midnight and the owner confirmed a viewing the next morning.",
+      "The listing matched reality exactly — photos, costs, everything. Zouza answered my questions at midnight and the owner confirmed a viewing the next morning.",
     created_at: "2026-05-28T00:00:00Z",
   },
   {
@@ -549,7 +585,7 @@ export const MOCK_REVIEWS: Review[] = [
     author_name: "Richard",
     rating: 5,
     comment:
-      "Dealt with the owner directly. Suzi's exposé was more complete than most agency brochures I have paid for.",
+      "Dealt with the owner directly. Zouza's exposé was more complete than most agency brochures I have paid for.",
     created_at: "2026-05-19T00:00:00Z",
   },
 ];
@@ -613,7 +649,7 @@ export const MOCK_MESSAGES: Message[] = [
     id: "m2",
     conversation_id: "c1",
     sender: "zouza_ai",
-    body: "Suzi pre-check: this enquiry matches the listing — availability from 1 Aug ✓, pets allowed ✓, budget confirmed ✓. Passed to the owner as a qualified lead.",
+    body: "Zouza pre-check: this enquiry matches the listing — availability from 1 Aug ✓, pets allowed ✓, budget confirmed ✓. Passed to the owner as a qualified lead.",
     created_at: "2026-07-01T17:55:30Z",
   },
   {

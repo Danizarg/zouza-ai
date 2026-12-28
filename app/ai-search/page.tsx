@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { AiSearchClient } from "@/components/search/ai-search-client";
 import { getPublishedListings } from "@/lib/listings";
 import { Suspense } from "react";
@@ -24,9 +25,9 @@ async function SeededSearch({ searchParams }: { searchParams: SearchParams }) {
 function AiSearchShell() {
   return (
     <div className="container-page max-w-3xl py-16 md:py-20" aria-busy="true">
-      <p className="eyebrow text-center">Ask Suzi</p>
+      <p className="eyebrow text-center"><T k="search.askEyebrow" /></p>
       <h1 className="mt-3 text-center text-3xl font-semibold text-ink sm:text-4xl">
-        Tell Suzi what you need
+        <T k="search.title" />
       </h1>
       <div className="mt-8 min-h-11 animate-pulse rounded-lg border border-border bg-paper-2" />
     </div>

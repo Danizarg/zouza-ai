@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useT } from "@/lib/i18n/client";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { describeWriteError } from "@/lib/supabase/errors";
 import { Ban } from "lucide-react";
@@ -21,6 +22,8 @@ export function BlockButton({
   redirectTo: string;
 }) {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,7 +35,7 @@ export function BlockButton({
       .insert({ blocker_id: viewerId, blocked_id: blockedId });
     // 23505: already blocked, which is what was asked for.
     if (insertError && insertError.code !== "23505") {
-      setError(describeWriteError(insertError));
+      setError(describeWriteError(insertError, locale));
       return;
     }
     router.push(redirectTo);
@@ -43,18 +46,18 @@ export function BlockButton({
     <div>
       {confirming ? (
         <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
-          Block {name}? You will no longer see each other.
+          {t("safety.confirmBlock", { name })}
           <button type="button" onClick={block} className={`${LINK} text-danger`}>
-            Block
+            {t("safety.block")}
           </button>
           <button type="button" onClick={() => setConfirming(false)} className={`${LINK} text-muted`}>
-            Cancel
+            {t("common.cancel")}
           </button>
         </p>
       ) : (
         <button type="button" onClick={() => setConfirming(true)} className={`${LINK} text-muted hover:text-ink`}>
           <Ban className="h-3.5 w-3.5" aria-hidden />
-          Block {name}
+          {t("safety.blockName", { name })}
         </button>
       )}
       {error ? (

@@ -1,8 +1,8 @@
 -- owner_publishes_stay_loft: stays and lofts allowed; slug and owner name filled by the database
 do $$ declare a uuid := tests.new_user('a@test.zouza', 'Ana'); lid uuid := gen_random_uuid(); begin
   perform tests.as_user(a);
-  insert into public.listings (id, owner_id, mode, intent, title, city, property_type, status, faq)
-  values (lid, a, 'stay', 'rent_out', 'Loft by the Sea!', 'Valencia', 'loft', 'published', '[{"q":"Pets?","a":"Yes"}]');
+  insert into public.listings (id, owner_id, mode, intent, title, city, property_type, status, faq, max_occupants, rental_conditions_declared)
+  values (lid, a, 'stay', 'rent_out', 'Loft by the Sea!', 'Valencia', 'loft', 'published', '[{"q":"Pets?","a":"Yes"}]', 2, true);
   perform tests.expect_count(format($q$select 1 from public.listings where id = %L
     and slug = 'loft-by-the-sea-' || substr(replace(%L::text, '-', ''), 1, 8)
     and owner_name = 'Ana' and location_approximate$q$, lid, lid), 1);

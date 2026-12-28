@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 /**
  * Deployment self-check: which backends this deployment can see.
  *
- * `GET /api/health` answers the question "is Suzi actually on the real
+ * `GET /api/health` answers the question "is Zouza actually on the real
  * model here?" without reading server logs. It reports configuration only
  * — provider name and model id, never a key — and the Supabase mode, so
  * a tester-facing deploy can be checked in one request:

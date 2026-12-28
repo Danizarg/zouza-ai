@@ -3,7 +3,7 @@ import type { SVGProps } from "react";
 import styles from "./z-mark.module.css";
 
 /**
- * Z mark B ("Voice") — the one brand mark for Zouza and Suzi
+ * Z mark B ("Voice") — the one brand mark for Zouza and Zouza
  * (design system v2, decided 2026-10-16). A rounded-stroke Z that ends
  * in a listening dot. Stroke-based and currentColor, so it works mono on
  * any band: white on brand-500, brand-300 on brand-900, ink on paper.
@@ -19,9 +19,9 @@ import styles from "./z-mark.module.css";
  *   Wordmark tile  — <ZBadge />: `bg-brand-900 text-brand-300 rounded-lg`,
  *                    beside the "Zouza" word in header, footer and landing.
  *                    app/icon.svg and the OG share card are this tile in hex.
- *   Suzi orb       — a *circle* (`rounded-full bg-brand-500 text-white`)
+ *   Zouza orb       — a *circle* (`rounded-full bg-brand-500 text-white`)
  *                    holding <ZPulse />: the floating avatar button and every
- *                    chat header (Suzi panel, per-listing chat). It is round
+ *                    chat header (Zouza panel, per-listing chat). It is round
  *                    because it is an avatar, not the wordmark.
  *   Inline mark    — bare <ZMark /> in currentColor next to text.
  *
@@ -99,7 +99,7 @@ export function ZBadge({
 export type ZPulseState = "ready" | "listening" | "thinking";
 
 /**
- * The mark as Suzi's status light. `listening` breathes the dot
+ * The mark as Zouza's status light. `listening` breathes the dot
  * (scale 1 → 1.25 → 1, 1.6s); `thinking` draws the stroke (1.8s loop);
  * `ready` is still. Both animations are CSS-only and switched off under
  * prefers-reduced-motion (see z-mark.module.css), so the parent never

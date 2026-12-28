@@ -3,7 +3,7 @@ import { getClip, putClip, r2Configured, voiceClipKey } from "@/lib/r2";
 import { clipDurationMs, isClip, worthKeeping } from "@/lib/suza/clip-cache";
 import { json, tooLarge } from "@/lib/suza/http";
 import { realtimeSpeak } from "@/lib/suza/realtime-tts";
-import { decodeWav, encodeWav, shape, SHAPE_VERSION, TTS_INSTRUCTIONS, TTS_VOICE } from "@/lib/suza/voice";
+import { decodeWav, encodeWav, instructionsFor, shape, SHAPE_VERSION, TTS_VOICE } from "@/lib/suza/voice";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 
@@ -12,7 +12,7 @@ import { after } from "next/server";
  *
  * GET            → { ok, version }. `version` changes whenever she would sound
  *                  different, so the phone knows its saved clips are stale.
- * POST { text }  → the shaped line as a stereo 16-bit WAV (x-duration-ms header).
+ * POST { text, language? }  → the shaped line as a stereo 16-bit WAV (x-duration-ms header).
  *
  * A line is paid for once. This instance remembers the last few lines; every other instance
  * and every later day reads the line from the R2 bucket (voice/<version>/<hash>.wav, see
@@ -48,11 +48,12 @@ function engines(): Engine[] {
   return ["speech", "realtime"];
 }
 
-function version(): string {
+/** Names the voice a clip was made with. English gives the same value as before languages existed. */
+function version(language = "en"): string {
   const [engine] = engines();
   const model = engine === "speech" ? SPEECH_MODEL : REALTIME_MODEL;
   return createHash("sha1")
-    .update(`${SHAPE_VERSION}|${engine}|${model}|${TTS_VOICE}|${TTS_INSTRUCTIONS}`)
+    .update(`${SHAPE_VERSION}|${engine}|${model}|${TTS_VOICE}|${instructionsFor(language)}`)
     .digest("hex")
     .slice(0, 8);
 }
@@ -85,25 +86,26 @@ async function saveStored(version: string, text: string, clip: Clip): Promise<vo
   }
 }
 
-async function speechEndpoint(text: string) {
+async function speechEndpoint(text: string, instructions: string) {
   const res = await fetch(TTS_URL, {
     method: "POST",
     headers: { authorization: `Bearer ${key()}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: SPEECH_MODEL, voice: TTS_VOICE, input: text, instructions: TTS_INSTRUCTIONS, response_format: "wav" }),
+    body: JSON.stringify({ model: SPEECH_MODEL, voice: TTS_VOICE, input: text, instructions, response_format: "wav" }),
     signal: AbortSignal.timeout(18_000),
   });
   if (!res.ok) throw new Error(`tts ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
   return decodeWav(new Uint8Array(await res.arrayBuffer()));
 }
 
-async function synthesise(text: string): Promise<{ clip: Clip; engine: Engine }> {
+async function synthesise(text: string, language: string): Promise<{ clip: Clip; engine: Engine }> {
+  const instructions = instructionsFor(language);
   let failure: unknown;
   for (const engine of engines()) {
     try {
       const { samples, sampleRate } =
         engine === "speech"
-          ? await speechEndpoint(text)
-          : await realtimeSpeak({ apiKey: key(), model: REALTIME_MODEL, voice: TTS_VOICE, instructions: TTS_INSTRUCTIONS, text });
+          ? await speechEndpoint(text, instructions)
+          : await realtimeSpeak({ apiKey: key(), model: REALTIME_MODEL, voice: TTS_VOICE, instructions, text });
       const { left, right } = shape(samples, sampleRate);
       return {
         clip: { wav: encodeWav(left, right, sampleRate), durationMs: Math.round((left.length / sampleRate) * 1000) },
@@ -130,12 +132,13 @@ export function GET() {
 export async function POST(request: Request) {
   if (!key()) return json({ error: "Voice isn't configured." }, 503);
   if (tooLarge(request, 8_000)) return json({ error: "Line too long." }, 413);
-  const body = (await request.json().catch(() => null)) as { text?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { text?: unknown; language?: unknown } | null;
   if (!body || typeof body.text !== "string") return json({ error: "Expected JSON { text }." }, 400);
   const text = body.text.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
   if (!text) return json({ error: "Nothing to say." }, 400);
 
-  const v = version();
+  const language = typeof body.language === "string" && /^[a-z]{2,3}$/.test(body.language) ? body.language : "en";
+  const v = version(language);
   const id = `${v}|${text}`;
   const cached = cache.get(id);
   if (cached) return audio(cached);
@@ -147,7 +150,7 @@ export async function POST(request: Request) {
       const stored = await readStored(v, text);
       if (stored) return { clip: stored, persist: false };
       if (!(await allowModelCall("speak"))) throw new RateLimited();
-      const { clip, engine } = await synthesise(text);
+      const { clip, engine } = await synthesise(text, language);
       // The version names the first engine, so a line the fallback engine made would sit under the wrong voice.
       return { clip, persist: engine === engines()[0] };
     })();

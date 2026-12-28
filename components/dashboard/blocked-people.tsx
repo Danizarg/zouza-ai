@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ export function BlockedPeople({
   people: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
+  const t = useT();
 
   async function unblock(id: string) {
     const supabase = getSupabaseBrowserClient();
@@ -26,7 +28,7 @@ export function BlockedPeople({
         <li key={p.id} className="flex items-center justify-between gap-4 p-4">
           <span className="text-sm text-ink">{p.name}</span>
           <Button size="sm" variant="outline" onClick={() => unblock(p.id)}>
-            Unblock
+            {t("dashboard.unblock")}
           </Button>
         </li>
       ))}

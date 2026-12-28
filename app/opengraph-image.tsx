@@ -14,15 +14,15 @@ import { ImageResponse } from "next/og";
  * this per the metadata merge rules.
  */
 
-export const alt = "Zouza — Just tell Suzi what you need. She'll do the rest.";
+export const alt = "Just tell Zouza what you need. She'll do the rest.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 // design system v2 tokens (app/globals.css @theme), hex for hex
-const BRAND_300 = "#C1B3F9";
-const BRAND_200 = "#DCD4FC";
-const BRAND_500 = "#7255F0";
-const BRAND_900 = "#2D1F7A";
+const BRAND_300 = "#FFA68F";
+const BRAND_200 = "#FFCABB";
+const BRAND_500 = "#D73817";
+const BRAND_900 = "#541A12";
 const PAPER = "#FAF9FC";
 
 /** Z mark B ("Voice") — the exact brand geometry, coloured for a static image. */
@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 1000 }}>
-          <div style={{ fontSize: 58, lineHeight: 1.12 }}>Just tell Suzi what you need.</div>
+          <div style={{ fontSize: 58, lineHeight: 1.12 }}>Just tell Zouza what you need.</div>
           <div style={{ fontSize: 58, lineHeight: 1.12, color: BRAND_300 }}>She&apos;ll do the rest.</div>
         </div>
 

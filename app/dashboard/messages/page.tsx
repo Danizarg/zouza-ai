@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { Inbox } from "@/components/messages/inbox";
 import { Badge } from "@/components/ui/badge";
 import { requireViewer } from "@/lib/auth/server";
@@ -21,17 +22,16 @@ export default async function DashboardMessagesPage() {
 
   return (
     <div className="container-page max-w-3xl py-8 md:py-10">
-      <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Messages</h1>
+      <h1 className="text-2xl font-semibold text-ink sm:text-3xl"><T k="messages.title" /></h1>
       <p className="mt-1 text-sm text-muted">
-        Conversations about your listings, and with owners you&rsquo;ve contacted.
+        <T k="messages.intro" />
       </p>
 
       {conversations.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-border-strong bg-white p-6">
-          <p className="text-sm font-semibold text-ink">No conversations yet</p>
+          <p className="text-sm font-semibold text-ink"><T k="messages.none" /></p>
           <p className="mt-1 text-sm text-muted">
-            When someone enquires about one of your listings, or you message an owner, the
-            thread appears here.
+            <T k="messages.noneText" />
           </p>
         </div>
       ) : (
@@ -57,10 +57,10 @@ export default async function DashboardMessagesPage() {
                 {c.prequalified ? (
                   <Badge tone="brand" className="mt-1.5">
                     <BadgeCheck className="h-3 w-3" aria-hidden />
-                    Pre-qualified
+                    <T k="messages.prequalified" />
                   </Badge>
                 ) : null}
-                <p className="mt-1 text-xs text-muted">{daysAgo(c.last_message_at)}d ago</p>
+                <p className="mt-1 text-xs text-muted"><T k="messages.daysAgo" params={{ n: daysAgo(c.last_message_at) }} /></p>
               </div>
               </Link>
             </li>

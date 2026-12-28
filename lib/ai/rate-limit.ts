@@ -22,7 +22,7 @@ import { headers } from "next/headers";
  * metering per account lands with identity (CLAUDE.md §10, P0.2).
  */
 
-export type ModelCallKind = "chat" | "search" | "generate" | "speak" | "transcribe" | "plan" | "photo";
+export type ModelCallKind = "chat" | "search" | "generate" | "speak" | "transcribe" | "plan" | "photo" | "stage" | "nearby";
 
 interface Budget {
   /** Calls allowed per window. */
@@ -39,15 +39,19 @@ const VISITOR_BUDGET: Record<ModelCallKind, Budget> = {
   transcribe: { limit: 40, windowMs: 10 * 60_000 },
   plan: { limit: 40, windowMs: 10 * 60_000 },
   photo: { limit: 120, windowMs: 10 * 60_000 },
+  // AI staging costs a few cents an image: a person stages a handful of rooms, not hundreds.
+  stage: { limit: 20, windowMs: 60 * 60_000 },
+  // Not a model: a shared, fair-use map service. The answers are cached for a week.
+  nearby: { limit: 60, windowMs: 10 * 60_000 },
 };
 
 const DAY = 24 * 60 * 60_000;
 
 /** A day's ceiling per visitor for the app's routes, which anyone can call directly. */
-const VISITOR_DAILY: Partial<Record<ModelCallKind, number>> = { speak: 300, transcribe: 200, plan: 200, photo: 400 };
+const VISITOR_DAILY: Partial<Record<ModelCallKind, number>> = { speak: 300, transcribe: 200, plan: 200, photo: 400, stage: 60 };
 
 /** An hour's ceiling per instance for the same routes, whoever is calling. */
-const INSTANCE_HOURLY: Partial<Record<ModelCallKind, number>> = { speak: 600, transcribe: 600, plan: 600, photo: 1_500 };
+const INSTANCE_HOURLY: Partial<Record<ModelCallKind, number>> = { speak: 600, transcribe: 600, plan: 600, photo: 1_500, stage: 200 };
 
 /** Across all visitors on this instance, every kind together. */
 const INSTANCE_BUDGET: Budget = { limit: 600, windowMs: 60_000 };

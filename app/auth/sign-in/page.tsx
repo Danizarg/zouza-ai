@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -16,12 +17,13 @@ function safeNextPath(raw: string | null, fallback = "/dashboard"): string {
 }
 
 const LINK_ERRORS: Record<string, string> = {
-  link: "That link has expired or was already used. Sign in, or request a new one below.",
-  missing: "That link was incomplete. Sign in, or request a new one below.",
+  link: "auth.linkError",
+  missing: "auth.linkMissing",
 };
 
 function SignInForm() {
   const router = useRouter();
+  const t = useT();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
   const linkError = LINK_ERRORS[params.get("error") ?? ""] ?? "";
@@ -50,20 +52,20 @@ function SignInForm() {
 
   return (
     <AuthCard
-      title="Welcome back"
+      title={t("auth.welcomeBack")}
       subtitle={
         isSupabaseConfigured()
-          ? "Sign in to your Zouza account."
-          : "Demo mode — any email and password works."
+          ? t("auth.signInSubtitle")
+          : t("auth.demoSignIn")
       }
       footer={
         <>
-          New to Zouza?{" "}
+          {t("auth.newToZouza")}{" "}
           <Link
             href={`/auth/sign-up?next=${encodeURIComponent(next)}`}
             className="font-medium text-brand-600 hover:text-brand-700"
           >
-            Create an account
+            {t("auth.createAnAccount")}
           </Link>
         </>
       }
@@ -73,12 +75,12 @@ function SignInForm() {
           role="status"
           className="mb-4 rounded-xl border border-border bg-paper-2 p-3 text-sm text-ink-2"
         >
-          {linkError}
+          {t(linkError)}
         </p>
       ) : null}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("verify.field.email")}</Label>
           <Input
             id="email"
             type="email"
@@ -90,12 +92,12 @@ function SignInForm() {
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("auth.password")}</Label>
             <Link
               href="/auth/forgot-password"
               className="mb-1.5 text-xs font-medium text-brand-600 hover:text-brand-700"
             >
-              Forgot password?
+              {t("auth.forgot")}
             </Link>
           </div>
           <Input
@@ -113,7 +115,7 @@ function SignInForm() {
           </p>
         ) : null}
         <Button type="submit" disabled={status === "loading"} className="w-full">
-          {status === "loading" ? "Signing in…" : "Sign in"}
+          {t(status === "loading" ? "auth.signingIn" : "nav.signIn")}
         </Button>
       </form>
     </AuthCard>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -12,6 +13,7 @@ import { useEffect, useState } from "react";
 /** Where a password-reset link lands once `/auth/callback` has turned it into a session. */
 export default function UpdatePasswordPage() {
   const router = useRouter();
+  const t = useT();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [status, setStatus] = useState<
@@ -34,7 +36,7 @@ export default function UpdatePasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
-      setError("The two passwords don't match.");
+      setError("auth.mismatch");
       setStatus("error");
       return;
     }
@@ -55,35 +57,35 @@ export default function UpdatePasswordPage() {
   if (status === "no-session") {
     return (
       <AuthCard
-        title="Reset link needed"
-        subtitle="Open the link from your reset email in this browser, then choose a new password here."
+        title={t("auth.resetNeeded")}
+        subtitle={t("auth.resetNeededText")}
         footer={
           <Link
             href="/auth/forgot-password"
             className="font-medium text-brand-600 hover:text-brand-700"
           >
-            Send a new reset link
+            {t("auth.sendNewReset")}
           </Link>
         }
       >
-        <p className="text-sm text-muted">The link may have expired or already been used.</p>
+        <p className="text-sm text-muted">{t("auth.linkMaybeExpired")}</p>
       </AuthCard>
     );
   }
 
   return (
     <AuthCard
-      title="Choose a new password"
-      subtitle={isSupabaseConfigured() ? "At least 8 characters." : "Demo mode — nothing is saved."}
+      title={t("auth.resetTitle")}
+      subtitle={t(isSupabaseConfigured() ? "auth.min8" : "auth.demoNoSave")}
       footer={
         <Link href="/auth/sign-in" className="font-medium text-brand-600 hover:text-brand-700">
-          Back to sign in
+          {t("auth.backToSignIn")}
         </Link>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="password">New password</Label>
+          <Label htmlFor="password">{t("auth.newPassword")}</Label>
           <Input
             id="password"
             type="password"
@@ -95,7 +97,7 @@ export default function UpdatePasswordPage() {
           />
         </div>
         <div>
-          <Label htmlFor="confirm">Repeat it</Label>
+          <Label htmlFor="confirm">{t("auth.repeat")}</Label>
           <Input
             id="confirm"
             type="password"
@@ -108,7 +110,7 @@ export default function UpdatePasswordPage() {
         </div>
         {status === "error" ? (
           <p role="alert" className="text-sm text-danger">
-            {error}
+            {error === "auth.mismatch" ? t(error) : error}
           </p>
         ) : null}
         <Button
@@ -116,7 +118,7 @@ export default function UpdatePasswordPage() {
           disabled={status === "checking" || status === "saving"}
           className="w-full"
         >
-          {status === "saving" ? "Saving…" : "Save new password"}
+          {t(status === "saving" ? "auth.saving" : "auth.savePassword")}
         </Button>
       </form>
     </AuthCard>

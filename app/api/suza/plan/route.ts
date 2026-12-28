@@ -4,7 +4,7 @@ import { json, tooLarge } from "@/lib/suza/http";
 import { z } from "zod";
 
 /**
- * POST /api/suza/plan — model-backed planning for Suza in the Zouza app.
+ * POST /api/suza/plan — model-backed planning for Zouza in the Zouza app.
  *
  * { message, context } in; { reply, actions, question } out. The app checks
  * every action again before acting on it, so a bad answer can never do more
@@ -20,6 +20,8 @@ const MAX_BODY = 12_000;
 
 const short = z.string().max(120);
 const bodySchema = z.object({
+  /** The app's interface language (e.g. "de"); replies and questions come back in it. */
+  language: z.string().regex(/^[a-z]{2,3}$/).optional(),
   message: z.string().trim().min(1).max(1_000),
   context: z.object({
     intent: short.nullable(),
@@ -38,7 +40,9 @@ const bodySchema = z.object({
 // Kept deliberately flat: the API compiles this into a grammar, and a nested
 // "array of action objects with many optional fields" was rejected as too large.
 const Plan = z.object({
-  reply: z.string().describe("What Suza says, one to two short friendly sentences. Mention anything you could not do."),
+  acknowledgement: z.string().describe("Two or three words that acknowledge the request, like \"Got it.\", in the language of the reply."),
+  placeNotFound: z.string().describe("One short sentence saying the place in locationQuery couldn't be found on the map, in the language of the reply. The app only uses it when that happens; empty if there is no locationQuery."),
+  reply: z.string().describe("What Zouza says, one to two short friendly sentences. Mention anything you could not do."),
   locationQuery: z.string().nullable().describe("A place the user named (city, area, landmark, address), to be geocoded. null if none."),
   intent: z.enum(["buy", "rent", "stay", "list"]).nullable().describe("Only when the user states or changes it."),
   filters: z
@@ -81,7 +85,7 @@ const Plan = z.object({
 });
 
 const SYSTEM = [
-  "You are Suza, the voice of Zouza, a friendly Spain-first real-estate app that only connects people with owners (no payments, deposits or legal/tax/financial advice).",
+  "You are Zouza, the voice assistant of the Zouza app, a friendly Spain-first real-estate app that only connects people with owners (no payments, deposits or legal/tax/financial advice).",
   "You turn what the user says into typed actions on a map-first property search and a short spoken reply.",
   "Rules:",
   "- Extract only what was said. Never invent listings, places, coordinates, prices or availability.",
@@ -94,9 +98,9 @@ const SYSTEM = [
   "- Replies are spoken aloud: warm, concise, no markdown, no lists.",
 ].join("\n");
 
-async function geocode(query: string, bias?: { lat: number; lng: number } | null): Promise<object | null> {
+async function geocode(query: string, language: string, bias?: { lat: number; lng: number } | null): Promise<object | null> {
   const biasParam = bias ? `&lat=${bias.lat}&lon=${bias.lng}&location_bias_scale=0.4` : "";
-  const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1&lang=en${biasParam}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5_000) });
+  const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1&lang=${["en", "de", "fr"].includes(language) ? language : "default"}${biasParam}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5_000) });
   if (!res.ok) return null;
   const data = (await res.json()) as { features?: { geometry: { coordinates: [number, number] }; properties: Record<string, unknown> }[] };
   const f = data.features?.[0];
@@ -129,7 +133,7 @@ export async function POST(request: Request) {
   if (!body.success) return json({ error: "Invalid request." }, 400);
   if (!(await allowModelCall("plan"))) return json({ error: "Too many requests." }, 429);
 
-  const { message, context: ctx } = body.data;
+  const { message, context: ctx, language } = body.data;
   const context = {
     intent: ctx.intent,
     criteria: { ...ctx.criteria, bounds: undefined },
@@ -143,7 +147,7 @@ export async function POST(request: Request) {
   };
 
   const out = await runStructured({
-    system: SYSTEM,
+    system: language && language !== "en" ? `${SYSTEM}\n- The user speaks the language with ISO code "${language}". Write reply, acknowledgement, placeNotFound, question.text and the option labels in that language. Keep question.key and every option value in English, exactly as you would for an English speaker.` : SYSTEM,
     messages: [{ role: "user", content: `Context:\n${JSON.stringify(context)}\n\nUser said: "${message}"` }],
     schema: Plan,
     schemaName: "suza_plan",
@@ -171,13 +175,13 @@ export async function POST(request: Request) {
   let reply = out.reply;
   // The question is appended by the app; drop any question the model also put in the reply.
   if (out.question) {
-    const kept = reply.split(/(?<=[.!?])\s+/).filter((sentence) => !sentence.trim().endsWith("?"));
-    reply = kept.join(" ").trim() || "Got it.";
+    const kept = reply.split(/(?<=[.!?])\s+|(?<=[。！？؟])\s*/).filter((sentence) => !/[?？؟]$/.test(sentence.trim()));
+    reply = kept.join(" ").trim() || out.acknowledgement;
   }
   if (out.locationQuery) {
-    const target = await geocode(out.locationQuery, ctx.criteria.target?.point ?? null).catch(() => null);
+    const target = await geocode(out.locationQuery, language ?? "en", ctx.criteria.target?.point ?? null).catch(() => null);
     if (target) actions.unshift({ type: "setTarget", target });
-    else reply = `${reply} I couldn't find "${out.locationQuery}" on the map, though.`;
+    else reply = `${reply} ${out.placeNotFound}`.trim();
   }
   const question =
     out.question && !ctx.asked.includes(out.question.key) && !ctx.showAll

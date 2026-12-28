@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { motion, useReducedMotion } from "framer-motion";
 
 /**
@@ -10,8 +11,9 @@ import { motion, useReducedMotion } from "framer-motion";
  */
 export function ThinkingDots({ className }: { className?: string }) {
   const reducedMotion = useReducedMotion();
+  const t = useT();
   return (
-    <span className={`inline-flex items-center gap-1 ${className ?? ""}`} aria-label="Zouza is thinking">
+    <span className={`inline-flex items-center gap-1 ${className ?? ""}`} aria-label={t("chat.thinking")}>
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}

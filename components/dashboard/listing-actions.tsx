@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { describeWriteError } from "@/lib/supabase/errors";
@@ -10,6 +11,8 @@ import { useState } from "react";
 /** Unpublish, publish again or delete one of your own listings. */
 export function ListingActions({ id, ownerId, status }: { id: string; ownerId: string; status: ListingStatus }) {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -21,7 +24,7 @@ export function ListingActions({ id, ownerId, status }: { id: string; ownerId: s
     setError("");
     const { error: updateError } = await supabase.from("listings").update({ status: next }).eq("id", id);
     setBusy(false);
-    if (updateError) setError(describeWriteError(updateError));
+    if (updateError) setError(describeWriteError(updateError, locale));
     else router.refresh();
   }
 
@@ -41,7 +44,7 @@ export function ListingActions({ id, ownerId, status }: { id: string; ownerId: s
         body: JSON.stringify({ urls: r2Urls }),
       }).catch(() => null);
       if (!res?.ok) {
-        setError("Could not delete the photos, so the listing was kept. Try again.");
+        setError(t("dashboard.photoDeleteFailed"));
         setBusy(false);
         return;
       }
@@ -53,14 +56,14 @@ export function ListingActions({ id, ownerId, status }: { id: string; ownerId: s
         .from("listing-images")
         .remove(files.map((f) => `${folder}/${f.name}`));
       if (removeError) {
-        setError("Could not delete the photos, so the listing was kept. Try again.");
+        setError(t("dashboard.photoDeleteFailed"));
         setBusy(false);
         return;
       }
     }
     const { error: deleteError } = await supabase.from("listings").delete().eq("id", id);
     setBusy(false);
-    if (deleteError) setError(describeWriteError(deleteError));
+    if (deleteError) setError(describeWriteError(deleteError, locale));
     else router.refresh();
   }
 
@@ -71,30 +74,30 @@ export function ListingActions({ id, ownerId, status }: { id: string; ownerId: s
     <div className="flex flex-wrap items-center justify-end gap-2">
       {status === "published" ? (
         <Button size="sm" variant="outline" disabled={busy} onClick={() => setStatus("archived")}>
-          Unpublish
+          {t("dashboard.unpublish")}
         </Button>
       ) : null}
       {status === "archived" || status === "draft" ? (
         <Button size="sm" disabled={busy} onClick={() => setStatus("published")}>
-          Publish
+          {t("listing.publish")}
         </Button>
       ) : null}
       {confirming ? (
         <>
           <Button size="sm" variant="ink" disabled={busy} onClick={remove}>
-            {busy ? "Deleting…" : "Delete for good"}
+            {t(busy ? "dashboard.deleting" : "dashboard.deleteForGood")}
           </Button>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
-            Keep
+            {t("dashboard.keep")}
           </Button>
         </>
       ) : (
         <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
-          Delete
+          {t("dashboard.delete")}
         </Button>
       )}
       {error ? (
-        <p role="alert" className="w-full text-right text-xs text-danger">
+        <p role="alert" className="w-full text-end text-xs text-danger">
           {error}
         </p>
       ) : null}

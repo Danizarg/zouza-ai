@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { ZPulse, type ZPulseState } from "@/components/brand/z-mark";
 import { cn } from "@/lib/utils";
 import type { Ref } from "react";
@@ -8,7 +9,7 @@ import type { Ref } from "react";
  * The collapsed floating trigger: the Z mark in white on a brand-500
  * disc, 56px — comfortably over the 44px touch minimum. Hover and press
  * feedback are CSS transforms, switched off under prefers-reduced-motion;
- * the mark itself carries Suzi's state (ready / thinking) via <ZPulse>.
+ * the mark itself carries Zouza's state (ready / thinking) via <ZPulse>.
  * No continuous motion: the design system keeps ambient animation for
  * the landing tide only.
  */
@@ -29,12 +30,13 @@ export function SuziAvatarButton({
   hasUnread?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
+  const t = useT();
   return (
     <button
       ref={ref}
       type="button"
       onClick={onClick}
-      aria-label={open ? "Close Suzi" : "Open Suzi, your AI real estate partner"}
+      aria-label={t(open ? "chat.close" : "chat.open")}
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
       className={cn(
@@ -46,7 +48,7 @@ export function SuziAvatarButton({
       <ZPulse state={state} className="h-7 w-7" />
       {hasUnread ? (
         <span
-          className="absolute top-0 right-0 h-3 w-3 rounded-full bg-brand-900 ring-2 ring-paper"
+          className="absolute top-0 end-0 h-3 w-3 rounded-full bg-brand-900 ring-2 ring-paper"
           aria-hidden
         />
       ) : null}

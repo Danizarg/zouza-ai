@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             renewal date.
           </li>
           <li>
-            What you say or type to Suzi, including your voice if you use the microphone, and your
+            What you say or type to Zouza, including your voice if you use the microphone, and your
             location if you allow it in the app.
           </li>
           <li>Technical data such as your IP address, which our hosting needs to serve pages and limit abuse.</li>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           </li>
           <li>Namecheap Private Email: account, notification and support email.</li>
           <li>
-            OpenAI: to answer what you ask Suzi, understand searches, write
+            OpenAI: to answer what you ask Zouza, understand searches, write
             listings, turn speech into text and text into speech, and check listing photos for prohibited
             content.
           </li>
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Some of these companies are based in the United States, so data may be processed outside
-          the EU under their data protection terms. Do not tell Suzi anything you would not want
+          the EU under their data protection terms. Do not tell Zouza anything you would not want
           processed this way.
         </p>
       </LegalSection>

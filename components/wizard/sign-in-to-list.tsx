@@ -1,3 +1,4 @@
+import { T } from "@/components/t";
 import { ZMark } from "@/components/brand/z-mark";
 import { buttonClasses } from "@/components/ui/button";
 import Link from "next/link";
@@ -12,18 +13,17 @@ export function SignInToList() {
         <ZMark className="h-7 w-7" />
       </span>
       <h1 className="mt-6 text-2xl font-semibold text-ink sm:text-3xl">
-        Create a free account to list with Suzi
+        <T k="wizard.signInTitle" />
       </h1>
       <p className="mt-3 text-muted">
-        Your listing belongs to you: enquiries, viewing requests and edits all come back to your
-        account. Listing is free.
+        <T k="wizard.signInText" />
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={`/auth/sign-up?next=${NEXT}`} className={buttonClasses("primary", "lg")}>
-          Create account
+          <T k="auth.createAccount" />
         </Link>
         <Link href={`/auth/sign-in?next=${NEXT}`} className={buttonClasses("outline", "lg")}>
-          Sign in
+          <T k="nav.signIn" />
         </Link>
       </div>
     </div>

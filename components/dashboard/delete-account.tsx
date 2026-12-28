@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -8,6 +9,7 @@ import { useState } from "react";
 /** Deletes the account and everything in it, through the `delete-account` Edge Function. */
 export function DeleteAccount() {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const [typed, setTyped] = useState("");
   const [state, setState] = useState<"idle" | "deleting" | "failed">("idle");
 
@@ -44,7 +46,7 @@ export function DeleteAccount() {
         onClick={() => setOpen(true)}
         className="min-h-11 cursor-pointer text-sm font-medium text-danger underline"
       >
-        Delete my account
+        {t("dashboard.deleteAccount")}
       </button>
     );
   }
@@ -52,25 +54,23 @@ export function DeleteAccount() {
   return (
     <form onSubmit={remove} className="space-y-3 rounded-xl border border-danger/30 bg-danger/5 p-5">
       <p className="text-sm text-ink-2">
-        This permanently deletes your profile, listings, photos, messages, saved homes, viewing
-        requests and reviews. It cannot be undone.
+        {t("dashboard.deleteWarning")}
       </p>
       <div>
-        <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>
+        <Label htmlFor="confirm-delete">{t("dashboard.typeDelete")}</Label>
         <Input id="confirm-delete" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
       </div>
       {state === "failed" ? (
         <p role="alert" className="text-sm text-danger">
-          Your account could not be deleted. Try again, or write to info@zouza.ai and we will do it
-          for you.
+          {t("dashboard.deleteFailed")}
         </p>
       ) : null}
       <div className="flex gap-2">
         <Button type="submit" variant="ink" disabled={typed !== "DELETE" || state === "deleting"}>
-          {state === "deleting" ? "Deleting…" : "Delete account"}
+          {t(state === "deleting" ? "dashboard.deleting" : "dashboard.deleteButton")}
         </Button>
         <Button variant="ghost" onClick={() => setOpen(false)}>
-          Keep my account
+          {t("dashboard.keepAccount")}
         </Button>
       </div>
     </form>

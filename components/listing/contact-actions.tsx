@@ -1,5 +1,7 @@
 "use client";
 
+import { rich } from "@/components/t";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { BlockButton } from "@/components/safety/block-button";
 import { ReportButton } from "@/components/safety/report-button";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -21,10 +23,12 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
   const [error, setError] = useState("");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [sent, setSent] = useState<{ message?: boolean; viewing?: boolean }>({});
-  const owner = listing.owner_name || "the owner";
+  const t = useT();
+  const locale = useLocale();
+  const owner = listing.owner_name || t("contact.theOwner");
 
   if (!isSupabaseConfigured()) {
-    return <p className="text-sm text-muted">Demo mode: messages and viewing requests are not sent.</p>;
+    return <p className="text-sm text-muted">{t("contact.demo")}</p>;
   }
 
   if (!viewerId) {
@@ -32,12 +36,12 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
     return (
       <div className="space-y-2">
         <Link href={`/auth/sign-in?next=${next}`} className={buttonClasses("primary", "md", "w-full")}>
-          Sign in to contact {owner}
+          {t("contact.signIn", { owner })}
         </Link>
         <p className="text-center text-xs text-muted">
-          New here?{" "}
+          {t("contact.newHere")}{" "}
           <Link href={`/auth/sign-up?next=${next}`} className="underline hover:text-ink">
-            Create a free account
+            {t("contact.createFree")}
           </Link>
         </p>
       </div>
@@ -47,7 +51,7 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
   if (viewerId === listing.owner_id) {
     return (
       <Link href="/dashboard/listings" className={buttonClasses("outline", "md", "w-full")}>
-        This is your listing — manage it
+        {t("contact.yourListing")}
       </Link>
     );
   }
@@ -75,7 +79,7 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
         .select("id")
         .single();
       if (created.error) {
-        setError(describeWriteError(created.error));
+        setError(describeWriteError(created.error, locale));
         setBusy(false);
         return;
       }
@@ -87,7 +91,7 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
       .insert({ conversation_id: conversation.id, sender_id: viewerId, sender_kind: "user", body });
     setBusy(false);
     if (sendError) {
-      setError(describeWriteError(sendError));
+      setError(describeWriteError(sendError, locale));
       return;
     }
     setConversationId(conversation.id);
@@ -110,7 +114,7 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
     });
     setBusy(false);
     if (insertError) {
-      setError(describeWriteError(insertError));
+      setError(describeWriteError(insertError, locale));
       return;
     }
     setSent((s) => ({ ...s, viewing: true }));
@@ -126,37 +130,39 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
       <div className="grid grid-cols-2 gap-2">
         <Button variant="ink" onClick={() => open("message")}>
           <Mail className="h-4 w-4" aria-hidden />
-          Contact owner
+          {t("contact.owner")}
         </Button>
         <Button variant="outline" onClick={() => open("viewing")}>
           <MessageSquare className="h-4 w-4" aria-hidden />
-          Request viewing
+          {t("contact.viewing")}
         </Button>
       </div>
 
       {panel === "message" ? (
         sent.message ? (
           <SuccessNote>
-            Sent to {owner}.{" "}
-            <Link href={`/dashboard/messages/${conversationId}`} className="underline">
-              Open the conversation
-            </Link>{" "}
-            to see the reply.
+            {rich(t("contact.sentTo", { owner }), {
+              link: (
+                <Link href={`/dashboard/messages/${conversationId}`} className="underline">
+                  {t("contact.openConversation")}
+                </Link>
+              ),
+            })}
           </SuccessNote>
         ) : (
           <form onSubmit={sendMessage} className="space-y-3 rounded-xl border border-border bg-paper-2 p-4">
             <div>
-              <Label htmlFor="msg-body">Message</Label>
+              <Label htmlFor="msg-body">{t("messages.message")}</Label>
               <Textarea
                 id="msg-body"
                 name="body"
                 required
                 maxLength={4000}
-                defaultValue={`Hi ${owner}, I'm interested in "${listing.title}". Is it still available?`}
+                defaultValue={t("contact.defaultMessage", { owner, title: listing.title })}
               />
             </div>
             <Button type="submit" disabled={busy} className="w-full">
-              {busy ? "Sending…" : "Send message"}
+              {t(busy ? "contact.sending" : "contact.sendMessage")}
             </Button>
           </form>
         )
@@ -165,31 +171,33 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
       {panel === "viewing" ? (
         sent.viewing ? (
           <SuccessNote>
-            Request saved.{" "}
-            <Link href="/dashboard" className="underline">
-              Your dashboard
-            </Link>{" "}
-            shows whether {owner} has confirmed it.
+            {rich(t("contact.saved", { owner }), {
+              link: (
+                <Link href="/dashboard" className="underline">
+                  {t("contact.yourDashboard")}
+                </Link>
+              ),
+            })}
           </SuccessNote>
         ) : (
           <form onSubmit={requestViewing} className="space-y-3 rounded-xl border border-border bg-paper-2 p-4">
             <div>
-              <Label htmlFor="view-date">Preferred date</Label>
+              <Label htmlFor="view-date">{t("contact.preferredDate")}</Label>
               <Input id="view-date" name="date" type="date" required min={new Date().toISOString().slice(0, 10)} />
             </div>
             <div>
-              <Label htmlFor="view-note" hint="optional">
-                Note to owner
+              <Label htmlFor="view-note" hint={t("contact.optional")}>
+                {t("contact.note")}
               </Label>
               <Textarea
                 id="view-note"
                 name="note"
                 maxLength={1000}
-                placeholder="Morning or afternoon, video call preference, etc."
+                placeholder={t("contact.notePlaceholder")}
               />
             </div>
             <Button type="submit" disabled={busy} className="w-full">
-              {busy ? "Sending…" : "Request viewing"}
+              {t(busy ? "contact.sending" : "contact.viewing")}
             </Button>
           </form>
         )
@@ -202,7 +210,7 @@ export function ContactActions({ listing, viewerId }: { listing: Listing; viewer
       ) : null}
 
       <div className="flex flex-wrap items-start gap-x-5 border-t border-border pt-1">
-        <ReportButton targetType="listing" targetId={listing.id} reporterId={viewerId} label="Report listing" />
+        <ReportButton targetType="listing" targetId={listing.id} reporterId={viewerId} label={t("contact.reportListing")} />
         <BlockButton blockedId={listing.owner_id} viewerId={viewerId} name={owner} redirectTo="/explore" />
       </div>
     </div>

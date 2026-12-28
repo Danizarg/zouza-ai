@@ -12,6 +12,7 @@
 // file named by SUPABASE_ENV_FILE, default ./.env.local. Values are never printed.
 // Tests run inside a transaction that is always rolled back, with supabase/tests/_helpers.sql prepended.
 
+import { AUTH_EMAILS } from "./auth-emails.mjs";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -122,7 +123,7 @@ async function advisors() {
 // Zouza auth settings (design 2026-11-21): confirmation emails from info@zouza.ai through the existing
 // mailbox, links straight back to the app (zouza:// in builds, exp:// in Expo Go until launch).
 const AUTH_SETTINGS = {
-  site_url: "https://zouza.ai",
+  site_url: "https://www.zouza.ai",
   // The website's /auth/callback on both hosts and in local dev, plus the app's deep links.
   uri_allow_list: "https://zouza.ai/**,https://www.zouza.ai/**,http://localhost:3000/**,zouza://**,exp://**",
   mailer_autoconfirm: false,
@@ -131,6 +132,8 @@ const AUTH_SETTINGS = {
   smtp_admin_email: "info@zouza.ai",
   smtp_sender_name: "Zouza",
   rate_limit_email_sent: 30,
+  // Sign-up and password emails with links on our own domain (auth-emails.mjs).
+  ...AUTH_EMAILS,
 };
 
 async function authConfig() {
@@ -149,7 +152,7 @@ async function authConfig() {
     }),
   });
   for (const k of [...Object.keys(AUTH_SETTINGS), "smtp_host", "smtp_port", "smtp_user"]) {
-    console.log(`${k}: ${JSON.stringify(c[k])}`);
+    console.log(`${k}: ${JSON.stringify(c[k]).slice(0, 120)}`);
   }
   console.log(`smtp_pass: ${c.smtp_pass ? "set" : "empty"}`);
 }

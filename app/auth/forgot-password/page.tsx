@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { AuthCard } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -10,6 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 export default function ForgotPasswordPage() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "sent">("idle");
 
@@ -29,13 +31,13 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard
-      title="Reset your password"
+      title={t("auth.resetPassword")}
       subtitle={
-        isSupabaseConfigured() ? "We'll email you a reset link." : "Demo mode — no email is sent."
+        t(isSupabaseConfigured() ? "auth.emailResetLink" : "auth.demoNoEmail")
       }
       footer={
         <Link href="/auth/sign-in" className="font-medium text-brand-600 hover:text-brand-700">
-          Back to sign in
+          {t("auth.backToSignIn")}
         </Link>
       }
     >
@@ -43,14 +45,13 @@ export default function ForgotPasswordPage() {
         <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
           <p role="status" className="text-sm text-ink-2">
-            If an account exists for {email}, a reset link is on its way. Open it in this
-            browser to choose a new password.
+            {t("auth.resetSent", { email })}
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("verify.field.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -61,7 +62,7 @@ export default function ForgotPasswordPage() {
             />
           </div>
           <Button type="submit" disabled={status === "loading"} className="w-full">
-            {status === "loading" ? "Sending…" : "Send reset link"}
+            {t(status === "loading" ? "contact.sending" : "auth.sendReset")}
           </Button>
         </form>
       )}

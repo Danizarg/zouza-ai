@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { buttonClasses } from "@/components/ui/button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import { useEffect, useState } from "react";
 type AccountState = { kind: "unknown" } | { kind: "out" } | { kind: "in"; name: string };
 
 function firstName(full: string): string {
-  return full.trim().split(/\s+/)[0] || "Account";
+  return full.trim().split(/\s+/)[0];
 }
 
 /**
@@ -28,6 +29,7 @@ export function AccountMenu({
   onNavigate?: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const supabase = getSupabaseBrowserClient();
   const [state, setState] = useState<AccountState>(supabase ? { kind: "unknown" } : { kind: "out" });
 
@@ -42,7 +44,7 @@ export function AccountMenu({
         return;
       }
       const meta = user.user_metadata?.full_name;
-      setState({ kind: "in", name: typeof meta === "string" && meta ? meta : "Account" });
+      setState({ kind: "in", name: typeof meta === "string" ? meta : "" });
     };
 
     supabase.auth.getUser().then(({ data }) => apply(data.user));
@@ -77,7 +79,7 @@ export function AccountMenu({
         onClick={onNavigate}
         className={buttonClasses("ghost", size, mobile ? "flex-1" : undefined)}
       >
-        Sign in
+        {t("nav.signIn")}
       </Link>
     );
   }
@@ -88,20 +90,20 @@ export function AccountMenu({
         href="/dashboard"
         onClick={onNavigate}
         className={buttonClasses("ghost", size, mobile ? "flex-1" : undefined)}
-        title={state.name}
+        title={state.name || t("nav.account")}
       >
         <UserIcon className="h-4 w-4" aria-hidden />
-        <span className="max-w-[9rem] truncate">{firstName(state.name)}</span>
+        <span className="max-w-[9rem] truncate">{firstName(state.name) || t("nav.account")}</span>
       </Link>
       <button
         type="button"
         onClick={signOut}
         className={buttonClasses("ghost", size, mobile ? "flex-1" : undefined)}
-        aria-label="Sign out"
-        title="Sign out"
+        aria-label={t("nav.signOut")}
+        title={t("nav.signOut")}
       >
-        <LogOut className="h-4 w-4" aria-hidden />
-        {mobile ? "Sign out" : null}
+        <LogOut className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        {mobile ? t("nav.signOut") : null}
       </button>
     </>
   );
