@@ -12,3 +12,5 @@ drop policy if exists "People manage their own email preferences" on public.emai
 create policy "People manage their own email preferences" on public.email_preferences
   for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 revoke all on public.email_preferences from anon;
+-- Said out loud: Supabase no longer gives new tables to the website and app by itself.
+grant select, insert, update, delete on public.email_preferences to authenticated, service_role;

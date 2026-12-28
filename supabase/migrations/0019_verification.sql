@@ -17,6 +17,9 @@ drop policy if exists "Staff see their own role" on public.staff;
 create policy "Staff see their own role" on public.staff for select to authenticated using (user_id = (select auth.uid()));
 revoke insert, update, delete on public.staff from anon, authenticated;
 revoke select on public.staff from anon;
+-- Said out loud: Supabase no longer gives new tables to the website and app by itself.
+grant select on public.staff to authenticated;
+grant select, insert, update, delete on public.staff to service_role;
 
 create or replace function public.is_reviewer()
 returns boolean language sql stable security definer set search_path = ''
@@ -129,6 +132,10 @@ create policy "Owner removes documents" on public.verification_documents
 revoke all on public.verification_checks, public.verification_events, public.listing_authorizations, public.verification_documents from anon;
 revoke insert, update, delete on public.verification_checks, public.verification_events from authenticated;
 revoke update on public.verification_documents from authenticated;
+grant select on public.verification_checks, public.verification_events to authenticated;
+grant select, insert, update, delete on public.listing_authorizations to authenticated;
+grant select, insert, delete on public.verification_documents to authenticated;
+grant select, insert, update, delete on public.verification_checks, public.verification_events, public.listing_authorizations, public.verification_documents to service_role;
 
 -- A listing under review may still be a draft: reviewers can read it for as long as it is.
 drop policy if exists "Reviewers read listings under review" on public.listings;

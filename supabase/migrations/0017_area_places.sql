@@ -18,3 +18,6 @@ alter table public.area_places enable row level security;
 drop policy if exists "Area places are public" on public.area_places;
 create policy "Area places are public" on public.area_places for select using (true);
 revoke insert, update, delete on public.area_places from anon, authenticated;
+-- Said out loud: Supabase no longer gives new tables to the website and app by itself.
+grant select on public.area_places to anon, authenticated;
+grant select, insert, update, delete on public.area_places to service_role;
