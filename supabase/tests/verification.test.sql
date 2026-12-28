@@ -64,6 +64,11 @@ begin
   perform public.submit_verification(l, 'ownership');
   perform tests.as_user(r);
   perform public.decide_verification(own, 'passed');
+  -- The nightly clean-up (service role) may delete the evidence of a decided check, and the badge stays.
+  perform tests.as_admin();
+  delete from public.verification_documents where listing_id = l and kind = 'land_registry';
+  perform tests.expect_count(format('select 1 from public.verification_documents where listing_id = %L and kind = ''land_registry''', l), 0);
+  perform tests.expect_count(format('select 1 from public.listings where id = %L and verified_property', l), 1);
   -- Another home needs another ownership check; the person is still the same person.
   perform tests.as_user(o);
   update public.listings set title = 'Only a new title' where id = l;

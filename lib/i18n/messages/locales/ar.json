@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "نموذج التكليف الموقَّع",
  "verify.submit": "إرسال للمراجعة",
  "verify.private": "المستندات خاصة. لا يمكن فتحها إلا لك ولمراجعي Zouza.",
+ "verify.kept": "تُحذف بعد 30 يومًا من القرار.",
  "verify.form.owner_details": "المالك",
  "verify.form.agency_details": "الوكالة",
  "verify.form.authority": "ما يحق للوكالة فعله",

@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Incarico di mediazione firmato",
  "verify.submit": "Invia per la revisione",
  "verify.private": "I documenti sono privati. Possono aprirli solo tu e i revisori di Zouza.",
+ "verify.kept": "Vengono eliminati 30 giorni dopo la decisione.",
  "verify.form.owner_details": "Proprietario",
  "verify.form.agency_details": "Agenzia",
  "verify.form.authority": "Cosa può fare l'agenzia",

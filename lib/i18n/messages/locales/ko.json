@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "서명된 중개 의뢰서",
  "verify.submit": "검토 요청",
  "verify.private": "서류는 비공개입니다. 본인과 Zouza 검토 담당자만 열 수 있습니다.",
+ "verify.kept": "결정 후 30일이 지나면 삭제됩니다.",
  "verify.form.owner_details": "소유자",
  "verify.form.agency_details": "중개업체",
  "verify.form.authority": "중개업체에 허용하는 업무",

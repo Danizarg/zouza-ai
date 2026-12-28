@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Formular de mandat semnat",
  "verify.submit": "Trimite spre verificare",
  "verify.private": "Documentele sunt private. Doar tu și verificatorii Zouza le puteți deschide.",
+ "verify.kept": "Se șterg la 30 de zile după decizie.",
  "verify.form.owner_details": "Proprietar",
  "verify.form.agency_details": "Agenție",
  "verify.form.authority": "Ce poate face agenția",

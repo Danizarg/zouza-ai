@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "已签署的委托书",
  "verify.submit": "提交审核",
  "verify.private": "文件不公开。只有您和 Zouza 的审核人员可以打开。",
+ "verify.kept": "文件会在作出决定 30 天后删除。",
  "verify.form.owner_details": "业主",
  "verify.form.agency_details": "中介机构",
  "verify.form.authority": "中介的权限范围",

@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Подписанная форма поручения",
  "verify.submit": "Отправить на проверку",
  "verify.private": "Документы конфиденциальны. Открыть их можете только вы и проверяющие Zouza.",
+ "verify.kept": "Они удаляются через 30 дней после решения.",
  "verify.form.owner_details": "Владелец",
  "verify.form.agency_details": "Агентство",
  "verify.form.authority": "Что разрешено агентству",

@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Ondertekend opdrachtformulier",
  "verify.submit": "Indienen ter beoordeling",
  "verify.private": "Documenten zijn privé. Alleen jij en de beoordelaars van Zouza kunnen ze openen.",
+ "verify.kept": "Ze worden 30 dagen na de beslissing verwijderd.",
  "verify.form.owner_details": "Eigenaar",
  "verify.form.agency_details": "Makelaarskantoor",
  "verify.form.authority": "Wat het kantoor mag doen",

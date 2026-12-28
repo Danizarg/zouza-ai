@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Contrato de mediação assinado",
  "verify.submit": "Enviar para análise",
  "verify.private": "Os documentos são privados. Só o próprio e os revisores da Zouza os podem abrir.",
+ "verify.kept": "São eliminados 30 dias após a decisão.",
  "verify.form.owner_details": "Proprietário",
  "verify.form.agency_details": "Agência",
  "verify.form.authority": "O que a agência pode fazer",

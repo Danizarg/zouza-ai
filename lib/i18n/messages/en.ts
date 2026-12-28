@@ -346,6 +346,7 @@ export const en: Record<string, string> = {
   "verify.upload.authorization_form": "Signed engagement form",
   "verify.submit": "Submit for review",
   "verify.private": "Documents are private. Only you and Zouza's reviewers can open them.",
+  "verify.kept": "They are deleted 30 days after the decision.",
   "verify.form.owner_details": "Owner",
   "verify.form.agency_details": "Agency",
   "verify.form.authority": "What the agency may do",

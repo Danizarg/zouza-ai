@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Signert oppdragsskjema",
  "verify.submit": "Send til gjennomgang",
  "verify.private": "Dokumentene er private. Bare du og Zouzas kontrollører kan åpne dem.",
+ "verify.kept": "De slettes 30 dager etter avgjørelsen.",
  "verify.form.owner_details": "Eier",
  "verify.form.agency_details": "Byrå",
  "verify.form.authority": "Hva byrået kan gjøre",

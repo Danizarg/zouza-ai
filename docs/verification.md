@@ -12,6 +12,11 @@ Built 2026-12-28 (migration `0019_verification.sql`). Three separate checks per 
 - **Reviewer:** `/dashboard/review`. Staff only; anyone else gets a 404. Opens documents through links that stop working after 60 seconds, then passes, asks for more, or refuses with a reason.
 - **Rules in the database:** nobody writes a result directly; reviewers can't decide their own listing; evidence is locked during review; every step is logged in `verification_events`; changing the area, city, country or property type expires ownership and authorization.
 
+## How long documents are kept
+Decided by the owner on 2026-12-28: 30 days after the decision (`KEEP_DAYS` in `lib/verification/retention.ts`; the Privacy page prints the same number, the notice in `verify.kept` is translated by hand). Vercel calls `/api/verification/clean-up` every night at 03:00 UTC (`vercel.json`). It also removes uploads never sent for review after 30 days, and files whose listing or account is gone. The result, the log and the badge stay. Deleting an account removes that person's files straight away. `CRON_SECRET` in Vercel is optional.
+
+Needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel, which Stripe already uses. To check: Vercel, Settings, Cron Jobs, then the log line `[verification] deleted ...`.
+
 ## Making someone a reviewer
 In the Supabase SQL editor (the id is under Authentication, Users):
 ```sql
@@ -41,6 +46,6 @@ Elsewhere: UK has an official API (HM Land Registry Business Gateway, business a
 
 ## Needed from you
 1. Decide who reviews, and add them to `staff`.
-2. Decide how long documents are kept after a decision, and have the Privacy page updated: it doesn't mention ID documents yet. There is no automatic deletion.
+2. Have a lawyer read the Privacy page's section on verification documents, above all the legal basis for ID documents.
 3. Choose an identity provider (account, API key, webhook secret) when you want it automated.
 4. Ask a Spanish lawyer about ordering a nota simple for an owner and about the signature level the form needs.

@@ -18,6 +18,7 @@ import { useT } from "@/lib/i18n/client";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Clock, FileText, Lock, Trash2, Upload, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
@@ -224,7 +225,12 @@ export function OwnerVerification({
           </section>
         );
       })}
-      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{t("verify.private")}</p>
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>
+          {t("verify.private")} {t("verify.kept")}{" "}
+          <Link href="/legal/privacy#documents" className="underline hover:text-ink">{t("auth.privacy")}</Link>
+        </span>
+      </p>
     </div>
   );
 }

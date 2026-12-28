@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "हस्ताक्षरित नियुक्ति फ़ॉर्म",
  "verify.submit": "समीक्षा के लिए जमा करें",
  "verify.private": "दस्तावेज़ निजी हैं। इन्हें केवल आप और Zouza के समीक्षक खोल सकते हैं।",
+ "verify.kept": "निर्णय के 30 दिन बाद इन्हें हटा दिया जाता है।",
  "verify.form.owner_details": "मालिक",
  "verify.form.agency_details": "एजेंसी",
  "verify.form.authority": "एजेंसी क्या कर सकती है",

@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "فرم امضاشده سپردن ملک",
  "verify.submit": "ارسال برای بررسی",
  "verify.private": "مدارک خصوصی‌اند. فقط شما و بررسی‌کنندگان Zouza می‌توانید آن‌ها را باز کنید.",
+ "verify.kept": "۳۰ روز پس از تصمیم حذف می‌شوند.",
  "verify.form.owner_details": "مالک",
  "verify.form.agency_details": "بنگاه املاک",
  "verify.form.authority": "اختیارات بنگاه",

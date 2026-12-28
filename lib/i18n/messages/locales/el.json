@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "Υπογεγραμμένη εντολή ανάθεσης",
  "verify.submit": "Υποβολή για έλεγχο",
  "verify.private": "Τα έγγραφα είναι ιδιωτικά. Μόνο εσείς και οι ελεγκτές της Zouza μπορείτε να τα ανοίξετε.",
+ "verify.kept": "Διαγράφονται 30 ημέρες μετά την απόφαση.",
  "verify.form.owner_details": "Ιδιοκτήτης",
  "verify.form.agency_details": "Μεσιτικό γραφείο",
  "verify.form.authority": "Τι επιτρέπεται να κάνει το γραφείο",

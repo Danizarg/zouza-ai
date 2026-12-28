@@ -327,6 +327,7 @@
  "verify.upload.authorization_form": "署名済みの媒介依頼書",
  "verify.submit": "審査に提出",
  "verify.private": "書類は非公開です。開けるのはあなたと Zouza の審査担当者だけです。",
+ "verify.kept": "審査結果が出てから 30 日後に削除されます。",
  "verify.form.owner_details": "所有者",
  "verify.form.agency_details": "不動産会社",
  "verify.form.authority": "不動産会社に認める行為",
